@@ -1,13 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { User } from 'firebase/auth';
 import {
   BarChart3,
   Calendar as CalendarIcon,
   CheckSquare,
-  LogOut,
-  Menu,
   Plus,
-  RefreshCw,
   UserPlus,
   Users,
   X,
@@ -17,26 +13,11 @@ import {
   Encounter,
   EncounterType,
   FollowUpTodo,
-  GoogleCalendarEventItem,
 } from './types/discipler';
-import {
-  getAccessToken,
-  googleSignIn,
-  initAuth,
-  logout,
-} from './services/googleAuth';
-import {
-  createCalendarEvent,
-  deleteCalendarEvent,
-  listCalendarEvents,
-  updateCalendarEvent,
-} from './services/googleWorkspace';
 import {
   computeNextDueDate,
   formatFullDate,
   formatRecurrenceLabel,
-  formatTime12h,
-  getMonthGridDays,
   getTodayDateStr,
 } from './utils/dateUtils';
 import {
@@ -44,7 +25,7 @@ import {
   loadUserWorkspace,
   saveUserWorkspace,
 } from './utils/storage';
-import { SignInScreen } from './components/SignInScreen';
+import { BrandLockup, ProductCredits, ThemeButton, useAppearance } from './components/Brand';
 import { TodayView } from './components/TodayView';
 import { PeopleView } from './components/PeopleView';
 import { CalendarView } from './components/CalendarView';
@@ -73,21 +54,14 @@ function makeId(prefix: string): string {
 }
 
 export default function App() {
-  const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [isSigningIn, setIsSigningIn] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-
-  // User-scoped Discipler state
-  const [disciples, setDisciples] = useState<Disciple[]>([]);
-  const [encounters, setEncounters] = useState<Encounter[]>([]);
-  const [todos, setTodos] = useState<FollowUpTodo[]>([]);
-  const [workspaceLoadedUid, setWorkspaceLoadedUid] = useState<string | null>(null);
+  const appearance = useAppearance();
+  const [initialWorkspace] = useState(() => loadUserWorkspace('local'));
+  const [disciples, setDisciples] = useState(initialWorkspace.disciples);
+  const [encounters, setEncounters] = useState(initialWorkspace.encounters);
+  const [todos, setTodos] = useState(initialWorkspace.todos);
 
   // Navigation & UI state
-  const [activeTab, setActiveTab] = useState<NavTab>('today');
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<NavTab>('analytics');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Modals & Profile Drawer
@@ -106,12 +80,6 @@ export default function App() {
 
   const [selectedDiscipleId, setSelectedDiscipleId] = useState<string | null>(null);
 
-  // Google Calendar Events state
-  const [googleEvents, setGoogleEvents] = useState<GoogleCalendarEventItem[]>([]);
-  const [googleEventsLoading, setGoogleEventsLoading] = useState(false);
-  const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
-
-  // Explicit Confirmation Dialog state (for destructive actions & Google Calendar mutations)
   const [confirmState, setConfirmState] = useState<PendingConfirmState | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
 
@@ -126,96 +94,8 @@ export default function App() {
   }, [toastMessage]);
 
   useEffect(() => {
-    const unsubscribe = initAuth((authUser, token) => {
-      setUser(authUser);
-      setAccessToken(token);
-      setAuthReady(true);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  // Load isolated workspace data when user changes
-  useEffect(() => {
-    if (!user) {
-      setDisciples([]);
-      setEncounters([]);
-      setTodos([]);
-      setWorkspaceLoadedUid(null);
-      setGoogleEvents([]);
-      return;
-    }
-    const loaded = loadUserWorkspace(user.uid);
-    setDisciples(loaded.disciples);
-    setEncounters(loaded.encounters);
-    setTodos(loaded.todos);
-    setWorkspaceLoadedUid(user.uid);
-  }, [user]);
-
-  // Persist changes strictly to the authenticated user's UID key
-  useEffect(() => {
-    if (!user || workspaceLoadedUid !== user.uid) return;
-    saveUserWorkspace(user.uid, { disciples, encounters, todos });
-  }, [user, workspaceLoadedUid, disciples, encounters, todos]);
-
-  const refreshGoogleCalendarRange = useCallback(
-    async (startDateStr: string, endDateStr: string, explicitToken?: string) => {
-      const token = explicitToken || accessToken || getAccessToken();
-      if (!token) return;
-      setGoogleEventsLoading(true);
-      setGoogleEventsError(null);
-      try {
-        const events = await listCalendarEvents(token, startDateStr, endDateStr);
-        setGoogleEvents(events);
-      } catch (err: any) {
-        setGoogleEventsError(
-          err?.message || 'Unable to load Google Calendar events.'
-        );
-      } finally {
-        setGoogleEventsLoading(false);
-      }
-    },
-    [accessToken]
-  );
-
-  // Automatically load current month Google Calendar events when token becomes available
-  useEffect(() => {
-    if (!accessToken) return;
-    const now = new Date();
-    const grid = getMonthGridDays(now.getFullYear(), now.getMonth());
-    if (grid.length > 0) {
-      refreshGoogleCalendarRange(
-        grid[0].dateStr,
-        grid[grid.length - 1].dateStr,
-        accessToken
-      );
-    }
-  }, [accessToken, refreshGoogleCalendarRange]);
-
-  const handleGoogleSignIn = async () => {
-    setIsSigningIn(true);
-    setAuthError(null);
-    try {
-      const res = await googleSignIn();
-      if (res) {
-        setUser(res.user);
-        setAccessToken(res.accessToken);
-        showToast('Signed in with Google Calendar & Contacts.');
-      }
-    } catch (err: any) {
-      setAuthError(
-        err?.message || 'Google sign-in was cancelled or could not be completed.'
-      );
-    } finally {
-      setIsSigningIn(false);
-    }
-  };
-
-  const handleSignOut = async () => {
-    await logout();
-    setUser(null);
-    setAccessToken(null);
-    setSelectedDiscipleId(null);
-  };
+    saveUserWorkspace('local', { disciples, encounters, todos });
+  }, [disciples, encounters, todos]);
 
   const selectedDisciple = useMemo(
     () => disciples.find((d) => d.id === selectedDiscipleId) || null,
@@ -322,17 +202,10 @@ export default function App() {
 
   const handleDeleteDisciple = (disciple: Disciple) => {
     const linkedTodos = todos.filter((t) => t.discipleId === disciple.id);
-    const linkedCalendarCount = linkedTodos.filter((t) => t.googleCalendarEventId).length;
     const details = [
       `${encounters.filter((e) => e.discipleId === disciple.id).length} encounter record(s) will be removed.`,
       `${linkedTodos.length} follow-up activity item(s) will be removed.`,
     ];
-    if (linkedCalendarCount > 0 && accessToken) {
-      details.push(
-        `${linkedCalendarCount} linked Google Calendar event(s) will also be deleted.`
-      );
-    }
-
     setConfirmState({
       title: `Permanently delete ${disciple.firstName} ${disciple.lastName}?`,
       description:
@@ -341,17 +214,6 @@ export default function App() {
       confirmLabel: 'Delete Permanently',
       destructive: true,
       onConfirm: async () => {
-        if (accessToken && linkedCalendarCount > 0) {
-          for (const t of linkedTodos) {
-            if (t.googleCalendarEventId) {
-              try {
-                await deleteCalendarEvent(accessToken, t.googleCalendarEventId);
-              } catch (err) {
-                console.error('Failed to delete calendar event:', err);
-              }
-            }
-          }
-        }
         setDisciples((prev) => prev.filter((d) => d.id !== disciple.id));
         setEncounters((prev) => prev.filter((e) => e.discipleId !== disciple.id));
         setTodos((prev) => prev.filter((t) => t.discipleId !== disciple.id));
@@ -397,7 +259,7 @@ export default function App() {
     });
   };
 
-  // Follow-up Todo CRUD & Google Calendar Confirmation Flow
+  // Follow-ups
   const handleOpenNewTodo = (dateStr?: string, discipleId?: string | null) => {
     setEditingTodo(null);
     setTodoDefaultDate(dateStr);
@@ -405,236 +267,25 @@ export default function App() {
     setTodoModalOpen(true);
   };
 
-  const getDiscipleName = (id: string | null) => {
-    if (!id) return undefined;
-    const found = disciples.find((d) => d.id === id);
-    return found ? `${found.firstName} ${found.lastName}` : undefined;
-  };
-
   const handleSaveTodo = (payload: TodoFormSubmitPayload) => {
-    const nowIso = new Date().toISOString();
-    const discipleName = getDiscipleName(payload.discipleId);
-
+    const now = new Date().toISOString();
     if (editingTodo) {
-      const updatedLocal: FollowUpTodo = {
-        ...editingTodo,
-        discipleId: payload.discipleId,
-        activityType: payload.activityType,
-        customActivityLabel: payload.customActivityLabel,
-        title: payload.title,
-        notes: payload.notes,
-        dueDate: payload.dueDate,
-        dueTime: payload.dueTime,
-        recurrence: payload.recurrence,
-        reminderMinutes: payload.reminderMinutes,
-        updatedAt: nowIso,
+      setTodos((previous) => previous.map((todo) =>
+        todo.id === editingTodo.id ? { ...todo, ...payload, updatedAt: now } : todo
+      ));
+    } else {
+      const todo: FollowUpTodo = {
+        ...payload,
+        id: makeId('todo'),
+        completed: false,
+        createdAt: now,
+        updatedAt: now,
       };
-
-      // If Google Calendar sync is enabled, require explicit confirmation before API mutation
-      if (payload.syncToCalendar) {
-        if (!accessToken) {
-          setTodos((prev) =>
-            prev.map((t) => (t.id === editingTodo.id ? updatedLocal : t))
-          );
-          setTodoModalOpen(false);
-          setEditingTodo(null);
-          showToast('Saved locally. Reconnect Google to sync Calendar reminders.');
-          return;
-        }
-
-        const isUpdate = Boolean(editingTodo.googleCalendarEventId);
-        setTodoModalOpen(false);
-        setConfirmState({
-          title: isUpdate
-            ? 'Update Google Calendar reminder?'
-            : 'Create Google Calendar reminder?',
-          description: isUpdate
-            ? 'Discipler will update this event on your primary Google Calendar.'
-            : 'Discipler will add this follow-up reminder to your primary Google Calendar.',
-          details: [
-            `Event: ${payload.title}`,
-            `Date: ${formatFullDate(payload.dueDate)}${
-              payload.dueTime ? ` at ${formatTime12h(payload.dueTime)}` : ' (All day)'
-            }`,
-            `Recurrence: ${formatRecurrenceLabel(payload.recurrence)}`,
-            `Reminder: ${payload.reminderMinutes} minutes before`,
-          ],
-          confirmLabel: isUpdate ? 'Update Calendar Event' : 'Add to Google Calendar',
-          onConfirm: async () => {
-            try {
-              if (isUpdate && editingTodo.googleCalendarEventId) {
-                await updateCalendarEvent(
-                  accessToken,
-                  editingTodo.googleCalendarEventId,
-                  updatedLocal,
-                  discipleName
-                );
-                setTodos((prev) =>
-                  prev.map((t) => (t.id === editingTodo.id ? updatedLocal : t))
-                );
-                showToast('Activity and Google Calendar event updated.');
-              } else {
-                const created = await createCalendarEvent(
-                  accessToken,
-                  updatedLocal,
-                  discipleName
-                );
-                setTodos((prev) =>
-                  prev.map((t) =>
-                    t.id === editingTodo.id
-                      ? { ...updatedLocal, googleCalendarEventId: created.id }
-                      : t
-                  )
-                );
-                showToast('Activity updated and added to Google Calendar.');
-              }
-              const now = new Date();
-              const grid = getMonthGridDays(now.getFullYear(), now.getMonth());
-              refreshGoogleCalendarRange(
-                grid[0].dateStr,
-                grid[grid.length - 1].dateStr
-              );
-            } catch (err: any) {
-              setTodos((prev) =>
-                prev.map((t) => (t.id === editingTodo.id ? updatedLocal : t))
-              );
-              showToast(
-                err?.message ||
-                  'Saved activity locally, but Google Calendar update failed.'
-              );
-            } finally {
-              setConfirmState(null);
-              setEditingTodo(null);
-            }
-          },
-        });
-        return;
-      }
-
-      setTodos((prev) =>
-        prev.map((t) => (t.id === editingTodo.id ? updatedLocal : t))
-      );
-      setTodoModalOpen(false);
-      setEditingTodo(null);
-      showToast('Follow-up activity updated.');
-      return;
+      setTodos((previous) => [todo, ...previous]);
     }
-
-    // Creating a new Todo
-    const newTodo: FollowUpTodo = {
-      id: makeId('todo'),
-      discipleId: payload.discipleId,
-      activityType: payload.activityType,
-      customActivityLabel: payload.customActivityLabel,
-      title: payload.title,
-      notes: payload.notes,
-      dueDate: payload.dueDate,
-      dueTime: payload.dueTime,
-      recurrence: payload.recurrence,
-      completed: false,
-      reminderMinutes: payload.reminderMinutes,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    };
-
-    if (payload.syncToCalendar && accessToken) {
-      setTodoModalOpen(false);
-      setConfirmState({
-        title: 'Create Google Calendar reminder?',
-        description:
-          'Discipler will save this follow-up activity and create a corresponding reminder event on your primary Google Calendar.',
-        details: [
-          `Event: ${payload.title}`,
-          `Date: ${formatFullDate(payload.dueDate)}${
-            payload.dueTime ? ` at ${formatTime12h(payload.dueTime)}` : ' (All day)'
-          }`,
-          `Recurrence: ${formatRecurrenceLabel(payload.recurrence)}`,
-          `Reminder: ${payload.reminderMinutes} minutes before`,
-        ],
-        confirmLabel: 'Create Reminder Event',
-        onConfirm: async () => {
-          try {
-            const created = await createCalendarEvent(
-              accessToken,
-              newTodo,
-              discipleName
-            );
-            setTodos((prev) => [
-              { ...newTodo, googleCalendarEventId: created.id },
-              ...prev,
-            ]);
-            showToast('Follow-up added and synced to Google Calendar.');
-            const now = new Date();
-            const grid = getMonthGridDays(now.getFullYear(), now.getMonth());
-            refreshGoogleCalendarRange(
-              grid[0].dateStr,
-              grid[grid.length - 1].dateStr
-            );
-          } catch (err: any) {
-            setTodos((prev) => [newTodo, ...prev]);
-            showToast(
-              err?.message ||
-                'Saved activity locally, but could not create Google Calendar event.'
-            );
-          } finally {
-            setConfirmState(null);
-          }
-        },
-      });
-      return;
-    }
-
-    setTodos((prev) => [newTodo, ...prev]);
     setTodoModalOpen(false);
-    showToast(
-      payload.syncToCalendar && !accessToken
-        ? 'Follow-up saved locally. Reconnect Google to sync Calendar.'
-        : 'Follow-up activity added.'
-    );
-  };
-
-  const handleSyncExistingTodoToCalendar = (todo: FollowUpTodo) => {
-    if (!accessToken) {
-      showToast('Please reconnect Google first to sync with Google Calendar.');
-      handleGoogleSignIn();
-      return;
-    }
-
-    const discipleName = getDiscipleName(todo.discipleId);
-    setConfirmState({
-      title: 'Add reminder to Google Calendar?',
-      description:
-        'Discipler will create a Google Calendar event for this follow-up activity with a reminder.',
-      details: [
-        `Event: ${todo.title}`,
-        `Date: ${formatFullDate(todo.dueDate)}${
-          todo.dueTime ? ` at ${formatTime12h(todo.dueTime)}` : ' (All day)'
-        }`,
-        `Recurrence: ${formatRecurrenceLabel(todo.recurrence)}`,
-      ],
-      confirmLabel: 'Create Calendar Event',
-      onConfirm: async () => {
-        try {
-          const created = await createCalendarEvent(accessToken, todo, discipleName);
-          setTodos((prev) =>
-            prev.map((t) =>
-              t.id === todo.id ? { ...t, googleCalendarEventId: created.id } : t
-            )
-          );
-          showToast('Google Calendar reminder created.');
-          const now = new Date();
-          const grid = getMonthGridDays(now.getFullYear(), now.getMonth());
-          refreshGoogleCalendarRange(
-            grid[0].dateStr,
-            grid[grid.length - 1].dateStr
-          );
-        } catch (err: any) {
-          showToast(err?.message || 'Could not create Google Calendar event.');
-        } finally {
-          setConfirmState(null);
-        }
-      },
-    });
+    setEditingTodo(null);
+    showToast(editingTodo ? 'Follow-up updated.' : 'Follow-up scheduled.');
   };
 
   const handleToggleTodo = (todo: FollowUpTodo) => {
@@ -679,24 +330,13 @@ export default function App() {
   };
 
   const handleDeleteTodo = (todo: FollowUpTodo) => {
-    const hasCal = Boolean(todo.googleCalendarEventId);
     setConfirmState({
       title: 'Delete follow-up activity?',
-      description:
-        hasCal && accessToken
-          ? 'This will delete the activity from Discipler and also remove the linked event from your Google Calendar.'
-          : 'This will permanently delete this follow-up activity.',
+      description: 'This will permanently delete this follow-up activity.',
       details: [`Activity: ${todo.title}`],
       confirmLabel: 'Delete Activity',
       destructive: true,
       onConfirm: async () => {
-        if (hasCal && accessToken && todo.googleCalendarEventId) {
-          try {
-            await deleteCalendarEvent(accessToken, todo.googleCalendarEventId);
-          } catch (err) {
-            console.error('Failed to remove Google Calendar event:', err);
-          }
-        }
         setTodos((prev) => prev.filter((t) => t.id !== todo.id));
         setConfirmState(null);
         showToast('Follow-up activity deleted.');
@@ -712,97 +352,52 @@ export default function App() {
     showToast('Loaded sample evangelism records.');
   };
 
-  if (!authReady) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <p className="text-sm text-slate-500">Loading Discipler...</p>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <SignInScreen
-        onSignIn={handleGoogleSignIn}
-        isSigningIn={isSigningIn}
-        errorMessage={authError}
-      />
-    );
-  }
-
   const navItems: Array<{
     id: NavTab;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
     badge?: number;
   }> = [
+    { id: 'analytics', label: 'Dashboard', icon: BarChart3 },
     { id: 'today', label: 'Today', icon: CheckSquare, badge: todayBadgeCount },
     { id: 'people', label: 'People', icon: Users },
     { id: 'calendar', label: 'Calendar', icon: CalendarIcon },
-    { id: 'analytics', label: 'Overview', icon: BarChart3 },
   ];
 
   const pageHeading: Record<NavTab, { title: string; subtitle: string }> = {
-    today: {
-      title: 'Daily Follow-Up',
-      subtitle: formatFullDate(today),
-    },
-    people: {
-      title: 'Disciples Directory',
-      subtitle: 'Search, filter, and review everyone you have encountered',
-    },
-    calendar: {
-      title: 'Evangelism & Follow-Up Calendar',
-      subtitle: 'Select any day to view people encountered, todos, and Google Calendar',
-    },
-    analytics: {
-      title: 'Personal Overview',
-      subtitle: 'Spiritual status distribution, recent encounters, and upcoming follow-ups',
-    },
+    today: { title: 'Today’s follow-ups', subtitle: 'See who you planned to call, pray for or meet today.' },
+    people: { title: 'People', subtitle: 'Find the people you’ve met and pick up the thread of each conversation.' },
+    calendar: { title: 'Calendar', subtitle: 'See encounters and follow-ups by date.' },
+    analytics: { title: 'Hello, Edozie', subtitle: 'How are you today?' },
   };
 
+  const addPersonButton = (
+    <button type="button" onClick={() => handleOpenNewDisciple()} className="brand-action">
+      <UserPlus size={16} aria-hidden="true" /> <span>Add person</span>
+    </button>
+  );
+  const addFollowUpButton = (
+    <button type="button" onClick={() => handleOpenNewTodo()} className="brand-action">
+      <Plus size={17} aria-hidden="true" /> <span>New follow-up</span>
+    </button>
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
-      {/* Mobile Header */}
-      <header className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-4 sticky top-0 z-20">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen((o) => !o)}
-            aria-label="Toggle navigation"
-            className="p-1.5 text-slate-600 hover:bg-slate-100 rounded-lg"
-          >
-            {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-          <span className="font-display text-base font-bold text-slate-900 whitespace-nowrap">
-            Discipler
-          </span>
+    <div className="main-stage flex flex-col lg:flex-row">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 brand-secondary">Skip to content</a>
+      <header className="app-topbar lg:hidden border-b border-slate-200 px-3 py-2 flex items-center justify-between gap-2 sticky top-0 z-20">
+        <div className="flex items-center gap-2">
+          <BrandLockup />
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleOpenNewDisciple()}
-            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-white bg-[#1E3A5F] rounded-lg whitespace-nowrap"
-          >
-            <UserPlus className="w-3.5 h-3.5" />
-            Add Person
-          </button>
-        </div>
+        <ThemeButton {...appearance} />
       </header>
 
-      {/* Sidebar Navigation */}
       <aside
-        className={`${
-          mobileNavOpen ? 'block' : 'hidden'
-        } lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-20`}
+        id="workspace-navigation"
+        className="app-rail lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:overflow-y-auto border-r z-20"
       >
-        <div className="px-6 py-5 border-b border-slate-200 hidden lg:block">
-          <span className="font-display text-lg font-bold tracking-tight text-slate-900">
-            Discipler
-          </span>
-        </div>
-
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <div className="px-6 py-6 border-b border-slate-200 hidden lg:block"><BrandLockup /></div>
+        <nav aria-label="Workspace" className="workspace-navigation flex-1 px-3 py-4">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -810,119 +405,52 @@ export default function App() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => {
-                  setActiveTab(item.id);
-                  setMobileNavOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-slate-100 text-slate-900'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => setActiveTab(item.id)}
+                className="app-nav-item w-full flex items-center justify-between gap-2 text-sm font-semibold text-slate-600"
               >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                <span className="flex items-center gap-3">
+                  <Icon className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+                  {item.label}
                 </span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className="font-mono text-xs font-semibold text-slate-700 tabular-nums">
-                    {item.badge}
-                  </span>
+                  <span className="text-xs font-semibold tabular-nums" aria-label={`${item.badge} outstanding follow-ups`}>{item.badge}</span>
                 )}
               </button>
             );
           })}
+          <a href="/website/" className="website-nav-link app-nav-item hidden lg:flex items-center gap-3 text-sm font-semibold text-slate-600">Visit Discipler website <span aria-hidden="true">↗</span></a>
         </nav>
-
-        <div className="p-4 border-t border-slate-200 space-y-3">
-          {!accessToken && (
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={isSigningIn}
-              className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-[#1E3A5F] bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isSigningIn ? 'animate-spin' : ''}`} />
-              Reconnect Calendar &amp; Contacts
-            </button>
-          )}
-
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-900 truncate">
-                {user.displayName || 'Authenticated User'}
-              </p>
-              <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-            </div>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              title="Sign out"
-              aria-label="Sign out"
-              className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+        <div className="hidden lg:block p-4">
+          <div className="rail-note">
+            <p className="font-display font-semibold text-slate-900">Make disciples</p>
+            <p className="mt-1">Matthew 28:18–20</p>
           </div>
+          <p className="mt-3 text-xs text-slate-500">Saved in this browser</p>
         </div>
       </aside>
 
-      {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        {/* Desktop Top Header */}
-        <header className="bg-white border-b border-slate-200 px-6 py-4 hidden lg:flex items-center justify-between gap-8">
-          <div>
-            <h1 className="font-display text-lg font-semibold text-slate-900">
-              {pageHeading[activeTab].title}
-            </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {pageHeading[activeTab].subtitle}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleOpenNewTodo()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              New Follow-Up
-            </button>
-            <button
-              type="button"
-              onClick={() => handleOpenNewDisciple()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors whitespace-nowrap shrink-0"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              Add Person
-            </button>
+        <header className="app-topbar border-b border-slate-200 px-7 py-3 hidden lg:flex items-center justify-between gap-6">
+          <span className="text-sm font-semibold text-slate-600">Personal workspace</span>
+          <div className="flex items-center gap-3">
+            <ThemeButton {...appearance} />
+            {activeTab === 'people' ? addPersonButton : addFollowUpButton}
           </div>
         </header>
-
-        {/* Workspace Connection Reminder Banner if access token is absent after reload */}
-        {!accessToken && (
-          <div className="bg-amber-50 border-b border-amber-200 px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-amber-900">
-              Reconnect Google to sync new reminders to Google Calendar and import from Google Contacts.
-            </p>
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={isSigningIn}
-              className="px-3 py-1 text-xs font-semibold text-amber-950 bg-white border border-amber-300 hover:bg-amber-100 rounded-md transition-colors whitespace-nowrap shrink-0"
-            >
-              {isSigningIn ? 'Connecting...' : 'Reconnect Google'}
-            </button>
-          </div>
-        )}
-
-        <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+        <main id="main-content" className="workspace-main flex-1">
+          <section className="workspace-hero">
+            <div className="workspace-hero-copy">
+              {(activeTab === 'today' || activeTab === 'analytics') && <p className="workspace-eyebrow">{formatFullDate(today)}</p>}
+              <h1 className="workspace-title">{pageHeading[activeTab].title}</h1>
+              <p>{pageHeading[activeTab].subtitle}</p>
+              <div className="mt-4 lg:hidden">{activeTab === 'people' ? addPersonButton : addFollowUpButton}</div>
+            </div>
+          </section>
           {activeTab === 'today' && (
             <TodayView
               disciples={disciples}
               todos={todos}
-              hasGoogleToken={Boolean(accessToken)}
               onOpenNewDisciple={() => handleOpenNewDisciple()}
               onOpenNewTodo={() => handleOpenNewTodo()}
               onQuickCreateTodo={handleSaveTodo}
@@ -932,7 +460,6 @@ export default function App() {
                 setTodoModalOpen(true);
               }}
               onDeleteTodo={handleDeleteTodo}
-              onSyncTodoToCalendar={handleSyncExistingTodoToCalendar}
               onOpenDiscipleProfile={(id) => setSelectedDiscipleId(id)}
               onLoadSampleData={handleLoadSampleData}
             />
@@ -953,12 +480,6 @@ export default function App() {
               disciples={disciples}
               encounters={encounters}
               todos={todos}
-              googleEvents={googleEvents}
-              googleEventsLoading={googleEventsLoading}
-              googleEventsError={googleEventsError}
-              hasGoogleToken={Boolean(accessToken)}
-              onRefreshGoogleEvents={refreshGoogleCalendarRange}
-              onRequestReconnect={handleGoogleSignIn}
               onAddPersonForDate={(dateStr) => handleOpenNewDisciple(dateStr)}
               onAddTodoForDate={(dateStr) => handleOpenNewTodo(dateStr, null)}
               onToggleTodo={handleToggleTodo}
@@ -967,13 +488,32 @@ export default function App() {
           )}
 
           {activeTab === 'analytics' && (
-            <AnalyticsView
-              disciples={disciples}
-              encounters={encounters}
-              todos={todos}
-              onSelectDisciple={(id) => setSelectedDiscipleId(id)}
-            />
+            <>
+              <div className="workspace-panel mb-6 flex flex-wrap items-center justify-between gap-3 border p-4 sm:p-5">
+                <div>
+                  <h2 className="font-display text-lg font-bold">Your workspace at a glance</h2>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {todayBadgeCount === 0 ? 'Nothing is due today.' : `${todayBadgeCount} ${todayBadgeCount === 1 ? 'follow-up needs' : 'follow-ups need'} your attention.`}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="brand-secondary" onClick={() => setActiveTab('today')}>View today</button>
+                  {addPersonButton}
+                  {disciples.length === 0 && encounters.length === 0 && todos.length === 0 && (
+                    <button type="button" className="brand-link" onClick={handleLoadSampleData}>Explore with sample data</button>
+                  )}
+                </div>
+              </div>
+              <AnalyticsView
+                disciples={disciples}
+                encounters={encounters}
+                todos={todos}
+                onSelectDisciple={(id) => setSelectedDiscipleId(id)}
+              />
+            </>
           )}
+          <a className="brand-link mt-6" href="/website/">Visit Discipler website <span aria-hidden="true">↗</span></a>
+          <ProductCredits />
         </main>
       </div>
 
@@ -998,7 +538,6 @@ export default function App() {
           setTodoModalOpen(true);
         }}
         onDeleteTodo={handleDeleteTodo}
-        onSyncTodoToCalendar={handleSyncExistingTodoToCalendar}
       />
 
       {/* Add / Edit Disciple Modal */}
@@ -1007,8 +546,6 @@ export default function App() {
         editingDisciple={editingDisciple}
         defaultDate={discipleDefaultDate}
         existingDisciples={disciples}
-        accessToken={accessToken}
-        onRequestReconnect={handleGoogleSignIn}
         onSelectExistingDisciple={(id) => setSelectedDiscipleId(id)}
         onClose={() => {
           setDiscipleModalOpen(false);
@@ -1024,7 +561,6 @@ export default function App() {
         defaultDate={todoDefaultDate}
         defaultDiscipleId={todoDefaultDiscipleId}
         disciples={disciples}
-        hasGoogleToken={Boolean(accessToken)}
         onClose={() => {
           setTodoModalOpen(false);
           setEditingTodo(null);
@@ -1059,7 +595,8 @@ export default function App() {
       {toastMessage && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-lg shadow-lg flex items-center justify-between gap-3"
+
+          className="workspace-toast fixed bottom-5 right-5 z-50 max-w-sm bg-[var(--brand-surface-inverse)] text-[var(--brand-on-surface-inverse)] text-xs font-medium px-4 py-3 rounded-lg shadow-lg flex items-center justify-between gap-3"
         >
           <span>{toastMessage}</span>
           <button

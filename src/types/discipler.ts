@@ -65,31 +65,11 @@ export interface FollowUpTodo {
   recurrence: RecurrenceRule;
   completed: boolean;
   completedAt?: string; // ISO
-  googleCalendarEventId?: string;
-  reminderMinutes?: number;
   createdAt: string; // ISO
   updatedAt: string; // ISO
 }
 
-export interface GoogleContactItem {
-  resourceName: string;
-  firstName: string;
-  lastName: string;
-  displayName: string;
-  email?: string;
-  phone?: string;
-  address?: string;
-}
 
-export interface GoogleCalendarEventItem {
-  id: string;
-  summary: string;
-  description?: string;
-  start: string; // ISO or YYYY-MM-DD
-  end: string;
-  isAllDay: boolean;
-  htmlLink?: string;
-}
 
 export const PRIORITY_CONFIG: Record<
   PriorityLevel,

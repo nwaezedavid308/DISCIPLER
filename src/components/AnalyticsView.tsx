@@ -81,27 +81,27 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Personal Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="follow-up-metrics grid grid-cols-2 xl:grid-cols-4">
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-4">
-          <p className="text-xs font-medium text-slate-500">Total Disciples</p>
+          <p className="text-xs font-medium text-slate-500">People</p>
           <p className="font-mono text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
             {activeDisciples.length}
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-4">
-          <p className="text-xs font-medium text-slate-500">Recorded Encounters</p>
+          <p className="text-xs font-medium text-slate-500">Encounters</p>
           <p className="font-mono text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
             {encounters.length}
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-4">
-          <p className="text-xs font-medium text-slate-500">Completed Follow-Ups</p>
+          <p className="text-xs font-medium text-slate-500">Follow-ups completed</p>
           <p className="font-mono text-2xl font-semibold text-emerald-700 mt-1 tabular-nums">
             {totalCompleted}
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-4">
-          <p className="text-xs font-medium text-slate-500">Follow-Up Completion Rate</p>
+          <p className="text-xs font-medium text-slate-500">Completion rate</p>
           <p className="font-mono text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
             {completionRate}%
           </p>
@@ -206,7 +206,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectDisciple(d.id)}
-                          className="font-semibold text-[#1E3A5F] hover:underline"
+                          className="font-semibold text-[var(--brand-link)] hover:underline"
                         >
                           {d.firstName} {d.lastName}
                         </button>

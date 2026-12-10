@@ -1,0 +1,456 @@
+{
+  "name": "Discipler Design System",
+  "version": "1.0.0",
+  "units": "px",
+  "defaultTheme": "light",
+  "brand": {
+    "navy": "#122047",
+    "mint": "#2FFCA5",
+    "mint700": "#0B7A54",
+    "white": "#FFFFFF",
+    "gold": "#F7B81E",
+    "wordmarkFont": "Comfortaa"
+  },
+  "themes": {
+    "light": {
+      "color": {
+        "background": "#F4F7FA",
+        "onBackground": "#122047",
+        "surface": "#FFFFFF",
+        "onSurface": "#122047",
+        "surfaceSubtle": "#EDF2F7",
+        "surfaceRaised": "#FFFFFF",
+        "onSurfaceMuted": "#465674",
+        "surfaceInverse": "#122047",
+        "onSurfaceInverse": "#FFFFFF",
+        "primary": "#122047",
+        "onPrimary": "#FFFFFF",
+        "primaryHover": "#1C305F",
+        "primaryPressed": "#0D1734",
+        "primaryContainer": "#DDE6FA",
+        "onPrimaryContainer": "#122047",
+        "secondary": "#0B7A54",
+        "onSecondary": "#FFFFFF",
+        "secondaryHover": "#096847",
+        "secondaryPressed": "#075438",
+        "secondaryContainer": "#D7FBEA",
+        "onSecondaryContainer": "#07543B",
+        "outline": "#71819A",
+        "outlineSubtle": "#D7DFEB",
+        "focus": "#0B7A54",
+        "focusGap": "#FFFFFF",
+        "disabled": "#E4EAF1",
+        "onDisabled": "#5E6B82",
+        "scrim": "#12204799",
+        "critical": "#A61B1B",
+        "onCritical": "#FFFFFF",
+        "criticalContainer": "#FDE9E8",
+        "onCriticalContainer": "#8C1717",
+        "warning": "#8B4B00",
+        "onWarning": "#FFFFFF",
+        "warningContainer": "#FFF1D1",
+        "onWarningContainer": "#693900",
+        "success": "#16623D",
+        "onSuccess": "#FFFFFF",
+        "successContainer": "#DCF6E9",
+        "onSuccessContainer": "#134C31",
+        "info": "#1B55A0",
+        "onInfo": "#FFFFFF",
+        "infoContainer": "#E4EFFD",
+        "onInfoContainer": "#15427D",
+        "link": "#1B55A0",
+        "mark": "#122047",
+        "appIconBackground": "#122047",
+        "appIconMark": "#F7B81E"
+      },
+      "elevation": {
+        "none": "none",
+        "low": "0 2px 8px #12204716",
+        "overlay": "0 12px 32px #12204724"
+      },
+      "gradient": {
+        "editorial": "radial-gradient(ellipse at 82% 12%, #C9FBE7 0%, transparent 64%), #F4F7FA"
+      },
+      "priority": {
+        "urgent": "#A61B1B",
+        "high": "#975109",
+        "elevated": "#795000",
+        "stable": "#16623D",
+        "default": "#1B55A0"
+      },
+      "faithStatus": {
+        "unbeliever": "#A61B1B",
+        "nonBeliever": "#975109",
+        "saved": "#0A6872",
+        "spiritFilled": "#16623D"
+      }
+    },
+    "dark": {
+      "color": {
+        "background": "#0B142F",
+        "onBackground": "#F5F8FF",
+        "surface": "#122047",
+        "onSurface": "#F5F8FF",
+        "surfaceSubtle": "#192948",
+        "surfaceRaised": "#213252",
+        "onSurfaceMuted": "#B6C5DF",
+        "surfaceInverse": "#F5F8FF",
+        "onSurfaceInverse": "#122047",
+        "primary": "#2FFCA5",
+        "onPrimary": "#122047",
+        "primaryHover": "#65FBBA",
+        "primaryPressed": "#20DB8B",
+        "primaryContainer": "#0F4B3D",
+        "onPrimaryContainer": "#A5F6D5",
+        "secondary": "#C9D9FA",
+        "onSecondary": "#122047",
+        "secondaryHover": "#DCE7FF",
+        "secondaryPressed": "#AABFE9",
+        "secondaryContainer": "#263B67",
+        "onSecondaryContainer": "#DDE8FF",
+        "outline": "#889BB9",
+        "outlineSubtle": "#364968",
+        "focus": "#2FFCA5",
+        "focusGap": "#122047",
+        "disabled": "#273957",
+        "onDisabled": "#B0BED5",
+        "scrim": "#071026B8",
+        "critical": "#FFB4AC",
+        "onCritical": "#450900",
+        "criticalContainer": "#59231F",
+        "onCriticalContainer": "#FFDAD6",
+        "warning": "#FFCE80",
+        "onWarning": "#392403",
+        "warningContainer": "#4F350D",
+        "onWarningContainer": "#FFE2B2",
+        "success": "#8AE3B5",
+        "onSuccess": "#07351F",
+        "successContainer": "#184632",
+        "onSuccessContainer": "#AEF0CC",
+        "info": "#A8CEFF",
+        "onInfo": "#102D56",
+        "infoContainer": "#203D63",
+        "onInfoContainer": "#D4E7FF",
+        "link": "#A8CEFF",
+        "mark": "#FFFFFF",
+        "appIconBackground": "#122047",
+        "appIconMark": "#F7B81E"
+      },
+      "elevation": {
+        "none": "none",
+        "low": "0 2px 8px #0710267A",
+        "overlay": "0 12px 32px #071026B0"
+      },
+      "gradient": {
+        "editorial": "radial-gradient(ellipse at 85% 75%, #164B45 0%, transparent 68%), #0B142F"
+      },
+      "priority": {
+        "urgent": "#FFB4AC",
+        "high": "#FFBC80",
+        "elevated": "#F5D674",
+        "stable": "#8AE3B5",
+        "default": "#A8CEFF"
+      },
+      "faithStatus": {
+        "unbeliever": "#FFB4AC",
+        "nonBeliever": "#FFBC80",
+        "saved": "#86DFE4",
+        "spiritFilled": "#8AE3B5"
+      }
+    }
+  },
+  "typography": {
+    "displayLarge": {
+      "fontFamily": "Space Grotesk",
+      "fontSize": 56,
+      "lineHeight": 60,
+      "fontWeight": 700,
+      "letterSpacing": -1.68
+    },
+    "displaySmall": {
+      "fontFamily": "Space Grotesk",
+      "fontSize": 44,
+      "lineHeight": 48,
+      "fontWeight": 700,
+      "letterSpacing": -1.1
+    },
+    "heading1": {
+      "fontFamily": "Space Grotesk",
+      "fontSize": 36,
+      "lineHeight": 42,
+      "fontWeight": 700,
+      "letterSpacing": -0.72
+    },
+    "heading2": {
+      "fontFamily": "Space Grotesk",
+      "fontSize": 28,
+      "lineHeight": 34,
+      "fontWeight": 600,
+      "letterSpacing": -0.42
+    },
+    "heading3": {
+      "fontFamily": "Space Grotesk",
+      "fontSize": 22,
+      "lineHeight": 28,
+      "fontWeight": 600,
+      "letterSpacing": -0.22
+    },
+    "bodyLarge": {
+      "fontFamily": "Inter",
+      "fontSize": 18,
+      "lineHeight": 28,
+      "fontWeight": 400,
+      "letterSpacing": 0
+    },
+    "body": {
+      "fontFamily": "Inter",
+      "fontSize": 16,
+      "lineHeight": 24,
+      "fontWeight": 400,
+      "letterSpacing": 0
+    },
+    "bodySmall": {
+      "fontFamily": "Inter",
+      "fontSize": 14,
+      "lineHeight": 20,
+      "fontWeight": 400,
+      "letterSpacing": 0
+    },
+    "label": {
+      "fontFamily": "Inter",
+      "fontSize": 14,
+      "lineHeight": 20,
+      "fontWeight": 600,
+      "letterSpacing": 0
+    },
+    "caption": {
+      "fontFamily": "Inter",
+      "fontSize": 12,
+      "lineHeight": 16,
+      "fontWeight": 500,
+      "letterSpacing": 0
+    }
+  },
+  "spacing": {
+    "none": 0,
+    "1": 4,
+    "2": 8,
+    "3": 12,
+    "4": 16,
+    "5": 20,
+    "6": 24,
+    "8": 32,
+    "10": 40,
+    "12": 48,
+    "16": 64,
+    "20": 80,
+    "24": 96
+  },
+  "radius": {
+    "none": 0,
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "pill": 999
+  },
+  "borderWidth": {
+    "none": 0,
+    "default": 1,
+    "emphasis": 2,
+    "focus": 2
+  },
+  "size": {
+    "controlSmall": 36,
+    "controlMedium": 44,
+    "controlLarge": 52,
+    "minimumTouchTarget": 44,
+    "iconSmall": 16,
+    "iconMedium": 20,
+    "iconLarge": 24,
+    "avatarSmall": 32,
+    "avatarMedium": 40,
+    "avatarLarge": 56
+  },
+  "layout": {
+    "compact": {
+      "minWidth": 0,
+      "columns": 4,
+      "gutter": 16,
+      "margin": 16
+    },
+    "medium": {
+      "minWidth": 768,
+      "columns": 8,
+      "gutter": 24,
+      "margin": 32
+    },
+    "wide": {
+      "minWidth": 1200,
+      "columns": 12,
+      "gutter": 24,
+      "margin": 48
+    },
+    "contentMaxWidth": 1200,
+    "readingMaxWidth": 680
+  },
+  "motion": {
+    "durationMs": {
+      "quick": 120,
+      "standard": 180,
+      "slow": 280,
+      "reduced": 0
+    },
+    "easing": {
+      "standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "enter": "cubic-bezier(0, 0, 0.2, 1)",
+      "exit": "cubic-bezier(0.4, 0, 1, 1)"
+    }
+  },
+  "layer": {
+    "base": 0,
+    "sticky": 10,
+    "dropdown": 20,
+    "scrim": 30,
+    "dialog": 40,
+    "toast": 50
+  },
+  "components": {
+    "buttonPrimary": {
+      "background": "primary",
+      "foreground": "onPrimary",
+      "hover": "primaryHover",
+      "pressed": "primaryPressed",
+      "height": 44,
+      "paddingInline": 16,
+      "radius": "md",
+      "type": "label"
+    },
+    "buttonSecondary": {
+      "background": "secondary",
+      "foreground": "onSecondary",
+      "hover": "secondaryHover",
+      "pressed": "secondaryPressed",
+      "height": 44,
+      "paddingInline": 16,
+      "radius": "md",
+      "type": "label"
+    },
+    "buttonTertiary": {
+      "background": "surface",
+      "foreground": "onSurface",
+      "outline": "outline",
+      "height": 44,
+      "paddingInline": 16,
+      "radius": "md",
+      "type": "label"
+    },
+    "input": {
+      "background": "surface",
+      "foreground": "onSurface",
+      "placeholder": "onSurfaceMuted",
+      "outline": "outline",
+      "focusOutline": "focus",
+      "errorOutline": "critical",
+      "height": 44,
+      "paddingInline": 12,
+      "radius": "sm",
+      "type": "body"
+    },
+    "card": {
+      "background": "surface",
+      "foreground": "onSurface",
+      "supportingText": "onSurfaceMuted",
+      "outline": "outlineSubtle",
+      "padding": 16,
+      "radius": "lg"
+    },
+    "badge": {
+      "background": "secondaryContainer",
+      "foreground": "onSecondaryContainer",
+      "height": 24,
+      "paddingInline": 8,
+      "radius": "pill",
+      "type": "caption"
+    },
+    "focusRing": {
+      "outerColor": "focus",
+      "innerColor": "focusGap",
+      "width": 2,
+      "offset": 2
+    },
+    "disabled": {
+      "background": "disabled",
+      "foreground": "onDisabled"
+    },
+    "dialog": {
+      "background": "surfaceRaised",
+      "foreground": "onSurface",
+      "scrim": "scrim",
+      "radius": "xl",
+      "padding": 24,
+      "elevation": "overlay"
+    },
+    "alert": {
+      "success": {
+        "background": "successContainer",
+        "foreground": "onSuccessContainer",
+        "icon": "success"
+      },
+      "warning": {
+        "background": "warningContainer",
+        "foreground": "onWarningContainer",
+        "icon": "warning"
+      },
+      "critical": {
+        "background": "criticalContainer",
+        "foreground": "onCriticalContainer",
+        "icon": "critical"
+      },
+      "info": {
+        "background": "infoContainer",
+        "foreground": "onInfoContainer",
+        "icon": "info"
+      }
+    },
+    "listRow": {
+      "background": "surface",
+      "foreground": "onSurface",
+      "supportingText": "onSurfaceMuted",
+      "divider": "outlineSubtle",
+      "minHeight": 56,
+      "paddingInline": 16
+    },
+    "navigation": {
+      "background": "surface",
+      "foreground": "onSurfaceMuted",
+      "activeBackground": "secondaryContainer",
+      "activeForeground": "onSecondaryContainer",
+      "minHeight": 44
+    },
+    "switch": {
+      "off": "outline",
+      "on": "primary",
+      "onThumb": "onPrimary",
+      "offThumb": "surface",
+      "minimumTouchTarget": 44
+    }
+  },
+  "accessibility": {
+    "textContrastMinimum": 4.5,
+    "controlContrastMinimum": 3,
+    "focusIndicator": "Use the two colour focus ring, with a solid gap against the control.",
+    "colourMeaning": "Show priority and faith status with visible labels. Colour is supplemental.",
+    "reducedMotion": "Use reduced duration for nonessential transitions.",
+    "tokenReferences": "Resolve component colour references in the active theme; all dimensions are CSS pixels."
+  },
+  "credits": {
+    "founder": "Edozie Onyeanusi",
+    "productDevelopers": [
+      "Edozie Onyeanusi",
+      "Max Oti Favour"
+    ],
+    "productDesigner": "King David Nwaeze"
+  }
+}

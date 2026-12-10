@@ -1,20 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Calendar as CalendarIcon,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Circle,
-  ExternalLink,
   Plus,
-  RefreshCw,
   UserPlus,
 } from 'lucide-react';
 import {
   Disciple,
   Encounter,
   FollowUpTodo,
-  GoogleCalendarEventItem,
   PRIORITY_CONFIG,
   STATUS_CONFIG,
 } from '../types/discipler';
@@ -29,12 +25,6 @@ interface CalendarViewProps {
   disciples: Disciple[];
   encounters: Encounter[];
   todos: FollowUpTodo[];
-  googleEvents: GoogleCalendarEventItem[];
-  googleEventsLoading: boolean;
-  googleEventsError: string | null;
-  hasGoogleToken: boolean;
-  onRefreshGoogleEvents: (startDateStr: string, endDateStr: string) => void;
-  onRequestReconnect: () => void;
   onAddPersonForDate: (dateStr: string) => void;
   onAddTodoForDate: (dateStr: string) => void;
   onToggleTodo: (todo: FollowUpTodo) => void;
@@ -45,12 +35,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   disciples,
   encounters,
   todos,
-  googleEvents,
-  googleEventsLoading,
-  googleEventsError,
-  hasGoogleToken,
-  onRefreshGoogleEvents,
-  onRequestReconnect,
   onAddPersonForDate,
   onAddTodoForDate,
   onToggleTodo,
@@ -83,21 +67,13 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
   const handleMoveMonth = (delta: number) => {
     const next = new Date(viewCursor.year, viewCursor.month + delta, 1);
-    const nextGrid = getMonthGridDays(next.getFullYear(), next.getMonth());
     setViewCursor({ year: next.getFullYear(), month: next.getMonth() });
-    if (hasGoogleToken && nextGrid.length > 0) {
-      onRefreshGoogleEvents(nextGrid[0].dateStr, nextGrid[nextGrid.length - 1].dateStr);
-    }
   };
 
   const handleJumpToday = () => {
     const now = new Date();
-    const nextGrid = getMonthGridDays(now.getFullYear(), now.getMonth());
     setViewCursor({ year: now.getFullYear(), month: now.getMonth() });
     setSelectedDate(today);
-    if (hasGoogleToken && nextGrid.length > 0) {
-      onRefreshGoogleEvents(nextGrid[0].dateStr, nextGrid[nextGrid.length - 1].dateStr);
-    }
   };
 
   // Map people encountered by date (both initial evangelismDate and encounter logs)
@@ -130,18 +106,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     return map;
   }, [todos]);
 
-  const googleEventsByDate = useMemo(() => {
-    const map = new Map<string, GoogleCalendarEventItem[]>();
-    googleEvents.forEach((ev) => {
-      const dateKey = ev.start.slice(0, 10);
-      if (!dateKey) return;
-      const list = map.get(dateKey) || [];
-      list.push(ev);
-      map.set(dateKey, list);
-    });
-    return map;
-  }, [googleEvents]);
-
   const selectedDayPeople = peopleByDate.get(selectedDate) || [];
   const selectedDayTodos = useMemo(() => {
     const exact = todosByDate.get(selectedDate) || [];
@@ -155,7 +119,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     return exact;
   }, [todosByDate, selectedDate, today, todos]);
 
-  const selectedDayGoogleEvents = googleEventsByDate.get(selectedDate) || [];
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
@@ -176,33 +139,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            {hasGoogleToken ? (
-              <button
-                type="button"
-                onClick={() =>
-                  onRefreshGoogleEvents(
-                    gridDays[0].dateStr,
-                    gridDays[gridDays.length - 1].dateStr
-                  )
-                }
-                disabled={googleEventsLoading}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 ${googleEventsLoading ? 'animate-spin' : ''}`}
-                />
-                Sync Calendar
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onRequestReconnect}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#1E3A5F] hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap"
-              >
-                Connect Google Calendar
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => handleMoveMonth(-1)}
@@ -237,7 +173,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             const taskCount = (todosByDate.get(dateStr) || []).filter(
               (t) => !t.completed
             ).length;
-            const gCount = (googleEventsByDate.get(dateStr) || []).length;
 
             return (
               <button
@@ -246,7 +181,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 onClick={() => setSelectedDate(dateStr)}
                 className={`min-h-[82px] p-2 text-left flex flex-col justify-between transition-colors ${
                   isSelected
-                    ? 'bg-slate-900/5 ring-2 ring-inset ring-[#1E3A5F]'
+                    ? 'bg-[var(--brand-secondary-container)] ring-2 ring-inset ring-[var(--brand-focus)]'
                     : inCurrentMonth
                       ? 'bg-white hover:bg-slate-50'
                       : 'bg-slate-50/60 text-slate-400 hover:bg-slate-100/60'
@@ -256,7 +191,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   <span
                     className={`font-mono text-xs font-semibold tabular-nums inline-flex items-center justify-center w-6 h-6 rounded-md ${
                       isToday
-                        ? 'bg-[#1E3A5F] text-white'
+                        ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
                         : inCurrentMonth
                           ? 'text-slate-800'
                           : 'text-slate-400'
@@ -266,20 +201,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   </span>
                 </div>
 
-                <div className="space-y-0.5 text-[11px] leading-tight">
+                <div className="space-y-0.5 text-xs leading-tight">
                   {metCount > 0 && (
                     <div className="text-emerald-700 font-medium truncate tabular-nums">
                       {metCount} met
                     </div>
                   )}
                   {taskCount > 0 && (
-                    <div className="text-[#1E3A5F] font-medium truncate tabular-nums">
+                    <div className="text-[var(--brand-link)] font-medium truncate tabular-nums">
                       {taskCount} due
-                    </div>
-                  )}
-                  {gCount > 0 && (
-                    <div className="text-slate-500 truncate tabular-nums">
-                      {gCount} cal
                     </div>
                   )}
                 </div>
@@ -310,7 +240,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <button
               type="button"
               onClick={() => onAddTodoForDate(selectedDate)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[var(--brand-on-primary)] bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg transition-colors whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Todo
@@ -356,7 +286,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                           </span>
                         </p>
                       </div>
-                      <span className="text-xs font-medium text-[#1E3A5F] shrink-0">
+                      <span className="text-xs font-medium text-[var(--brand-link)] shrink-0">
                         Open
                       </span>
                     </button>
@@ -387,7 +317,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onToggleTodo(t)}
-                        className="mt-0.5 text-slate-400 hover:text-[#1E3A5F] shrink-0"
+                        className="mt-0.5 text-slate-400 hover:text-[var(--brand-link)] shrink-0"
                       >
                         {t.completed ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -417,72 +347,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             )}
           </div>
 
-          {/* Google Calendar Events */}
-          <div>
-            <div className="flex items-center justify-between mb-2.5">
-              <h4 className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-                <CalendarIcon className="w-3.5 h-3.5" />
-                Google Calendar Events ({selectedDayGoogleEvents.length})
-              </h4>
-            </div>
-
-            {googleEventsError && (
-              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-2">
-                {googleEventsError}
-              </p>
-            )}
-
-            {!hasGoogleToken ? (
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-3">
-                <span>Reconnect Google to view your live Google Calendar events.</span>
-                <button
-                  type="button"
-                  onClick={onRequestReconnect}
-                  className="font-semibold text-[#1E3A5F] hover:underline whitespace-nowrap shrink-0"
-                >
-                  Reconnect
-                </button>
-              </div>
-            ) : selectedDayGoogleEvents.length === 0 ? (
-              <p className="text-xs text-slate-500 py-1">
-                No events on your primary Google Calendar for this day.
-              </p>
-            ) : (
-              <div className="divide-y divide-slate-100 border-y border-slate-200">
-                {selectedDayGoogleEvents.map((ev) => (
-                  <div
-                    key={ev.id}
-                    className="py-2.5 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-900 truncate">
-                        {ev.summary}
-                      </p>
-                      <p className="text-xs text-slate-500 font-mono">
-                        {ev.isAllDay
-                          ? 'All day'
-                          : new Date(ev.start).toLocaleTimeString('en-US', {
-                              hour: 'numeric',
-                              minute: '2-digit',
-                            })}
-                      </p>
-                    </div>
-                    {ev.htmlLink && (
-                      <a
-                        href={ev.htmlLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="p-1.5 text-slate-400 hover:text-slate-700 shrink-0"
-                        title="Open in Google Calendar"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
       </section>
     </div>

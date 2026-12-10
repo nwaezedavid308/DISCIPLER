@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  Calendar,
   CheckCircle2,
   Circle,
   Edit2,
@@ -15,7 +14,6 @@ import {
   Disciple,
   FollowUpTodo,
   PRIORITY_CONFIG,
-  STATUS_CONFIG,
 } from '../types/discipler';
 import {
   addDaysToDateStr,
@@ -30,14 +28,12 @@ import { TodoFormSubmitPayload } from './TodoModal';
 interface TodayViewProps {
   disciples: Disciple[];
   todos: FollowUpTodo[];
-  hasGoogleToken: boolean;
   onOpenNewDisciple: () => void;
   onOpenNewTodo: () => void;
   onQuickCreateTodo: (payload: TodoFormSubmitPayload) => void;
   onToggleTodo: (todo: FollowUpTodo) => void;
   onEditTodo: (todo: FollowUpTodo) => void;
   onDeleteTodo: (todo: FollowUpTodo) => void;
-  onSyncTodoToCalendar: (todo: FollowUpTodo) => void;
   onOpenDiscipleProfile: (discipleId: string) => void;
   onLoadSampleData: () => void;
 }
@@ -45,14 +41,12 @@ interface TodayViewProps {
 export const TodayView: React.FC<TodayViewProps> = ({
   disciples,
   todos,
-  hasGoogleToken,
   onOpenNewDisciple,
   onOpenNewTodo,
   onQuickCreateTodo,
   onToggleTodo,
   onEditTodo,
   onDeleteTodo,
-  onSyncTodoToCalendar,
   onOpenDiscipleProfile,
   onLoadSampleData,
 }) => {
@@ -176,8 +170,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
       title: quickTitle.trim(),
       dueDate: today,
       recurrence: { frequency: 'once', intervalDays: 1 },
-      syncToCalendar: false,
-      reminderMinutes: 30,
     });
     setQuickTitle('');
     setQuickDiscipleId(null);
@@ -187,7 +179,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
   const renderTodoRow = (todo: FollowUpTodo, isCarriedOver: boolean) => {
     const linked = todo.discipleId ? discipleMap.get(todo.discipleId) : undefined;
     const priorityCfg = linked ? PRIORITY_CONFIG[linked.priority] : null;
-    const statusCfg = linked ? STATUS_CONFIG[linked.status] : null;
     const activityLabel =
       todo.activityType === 'Other' && todo.customActivityLabel
         ? todo.customActivityLabel
@@ -197,14 +188,14 @@ export const TodayView: React.FC<TodayViewProps> = ({
     return (
       <div
         key={todo.id}
-        className="flex items-start justify-between gap-4 px-5 py-3.5 hover:bg-slate-50/70 transition-colors"
+        className="activity-row flex items-start justify-between gap-3 px-5 hover:bg-slate-50/70 transition-colors"
       >
-        <div className="flex items-start gap-3.5 min-w-0">
+        <div className="flex items-start gap-2 min-w-0">
           <button
             type="button"
             onClick={() => onToggleTodo(todo)}
             aria-label={todo.completed ? 'Mark incomplete' : 'Mark complete'}
-            className="mt-0.5 text-slate-400 hover:text-[#1E3A5F] transition-colors shrink-0"
+            className="icon-action -mt-1"
           >
             {todo.completed ? (
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
@@ -240,19 +231,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenDiscipleProfile(linked.id)}
-                    className="font-medium text-[#1E3A5F] hover:underline"
+                    className="font-medium text-[var(--brand-link)] hover:underline"
                   >
                     {linked.firstName} {linked.lastName}
                   </button>
                   <span aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1">
-                    <span
-                      className="w-2 h-2 rounded-sm"
-                      style={{ backgroundColor: statusCfg!.hex }}
-                      aria-hidden="true"
-                    />
-                    {linked.status}
-                  </span>
+                  <span className={`status-tag status-${linked.status.toLowerCase().replace(/\s+/g, '-')}`}>{linked.status}</span>
                   <span aria-hidden="true">·</span>
                   <span>
                     {linked.priority} ({priorityCfg!.label})
@@ -276,12 +260,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   </span>
                 </>
               )}
-              {todo.googleCalendarEventId && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-[#1E3A5F]">In Google Calendar</span>
-                </>
-              )}
             </div>
 
             {todo.notes && (
@@ -290,35 +268,20 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
-          {!todo.completed && !todo.googleCalendarEventId && (
-            <button
-              type="button"
-              onClick={() => onSyncTodoToCalendar(todo)}
-              title={
-                hasGoogleToken
-                  ? 'Add reminder to Google Calendar'
-                  : 'Connect Google Calendar to sync reminder'
-              }
-              className="px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-[#1E3A5F] hover:bg-slate-100 rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Remind</span>
-            </button>
-          )}
+        <div className="flex items-center shrink-0 max-[460px]:flex-col">
           <button
             type="button"
             onClick={() => onEditTodo(todo)}
-            aria-label="Edit activity"
-            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-md transition-colors"
+            aria-label={`Edit ${todo.title}`}
+            className="icon-action"
           >
             <Edit2 className="w-3.5 h-3.5" />
           </button>
           <button
             type="button"
             onClick={() => onDeleteTodo(todo)}
-            aria-label="Delete activity"
-            className="p-1.5 text-slate-400 hover:text-red-600 rounded-md transition-colors"
+            aria-label={`Delete ${todo.title}`}
+            className="icon-action hover:!text-[var(--brand-critical)]"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -330,21 +293,21 @@ export const TodayView: React.FC<TodayViewProps> = ({
   if (disciples.length === 0 && todos.length === 0) {
     return (
       <div className="space-y-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center max-w-2xl mx-auto mt-6">
+        <div className="workspace-panel welcome-note border p-7 sm:p-10 max-w-2xl mt-6">
           <h2 className="font-display text-xl font-semibold text-slate-900">
-            Begin your discipleship follow-up log
+            Who did you meet?
           </h2>
-          <p className="text-sm text-slate-600 mt-2 max-w-md mx-auto leading-relaxed">
-            Record the first person you met during evangelism, document your conversation, assign a priority, and schedule your next follow-up.
+          <p className="text-sm text-slate-600 mt-2 max-w-md leading-relaxed">
+            Add someone you met and jot down what you talked about. You can plan the next conversation from their profile.
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={onOpenNewDisciple}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[var(--brand-on-primary)] bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg transition-colors whitespace-nowrap"
             >
               <UserPlus className="w-4 h-4" />
-              Add First Person
+              Add a person
             </button>
             <button
               type="button"
@@ -352,7 +315,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
             >
               <Plus className="w-4 h-4" />
-              Create Follow-Up Task
+              Schedule a follow-up
             </button>
           </div>
           <div className="mt-6 pt-5 border-t border-slate-100">
@@ -361,7 +324,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               onClick={onLoadSampleData}
               className="text-xs font-medium text-slate-500 hover:text-slate-900 underline"
             >
-              Load sample evangelism records to explore the workflow
+              Explore with sample data
             </button>
           </div>
         </div>
@@ -372,15 +335,15 @@ export const TodayView: React.FC<TodayViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Metric Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="follow-up-metrics grid grid-cols-2 xl:grid-cols-4">
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-4">
-          <p className="text-xs font-medium text-slate-500">Active Disciples</p>
+          <p className="text-xs font-medium text-slate-500">People</p>
           <p className="font-mono text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
             {activeDisciples.length}
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-4">
-          <p className="text-xs font-medium text-slate-500">Carried Over / Overdue</p>
+          <p className="text-xs font-medium text-slate-500">Overdue</p>
           <p
             className={`font-mono text-2xl font-semibold mt-1 tabular-nums ${
               overdueTodos.length > 0 ? 'text-red-600' : 'text-slate-900'
@@ -390,13 +353,13 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-4">
-          <p className="text-xs font-medium text-slate-500">Due Today</p>
+          <p className="text-xs font-medium text-slate-500">Due today</p>
           <p className="font-mono text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
             {dueTodayTodos.length}
           </p>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-4">
-          <p className="text-xs font-medium text-slate-500">Completed (7 Days)</p>
+          <p className="text-xs font-medium text-slate-500">Completed in the last 7 days</p>
           <p className="font-mono text-2xl font-semibold text-emerald-700 mt-1 tabular-nums">
             {completedThisWeekCount}
           </p>
@@ -406,8 +369,9 @@ export const TodayView: React.FC<TodayViewProps> = ({
       {/* Quick-add follow-up with @mention */}
       <form
         onSubmit={handleQuickSubmit}
-        className="bg-white border border-slate-200 rounded-xl p-4 relative"
+        className="workspace-panel quick-note border p-4 relative"
       >
+        <p className="mb-3 text-sm font-semibold text-slate-900">Quick follow-up</p>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <select
             value={quickActivityType}
@@ -425,10 +389,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <div className="relative flex-1">
             <input
               ref={quickInputRef}
+              aria-label="Quick follow-up title"
+              name="quickFollowUp"
               type="text"
               value={quickTitle}
               onChange={(e) => handleQuickTitleChange(e.target.value)}
-              placeholder="Quick add for today — type @ to link a disciple (e.g. Call @David)"
+              placeholder="Call @David…"
               className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
 
@@ -461,16 +427,16 @@ export const TodayView: React.FC<TodayViewProps> = ({
             <button
               type="submit"
               disabled={!quickTitle.trim()}
-              className="px-4 py-2 text-sm font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap"
+              className="brand-action"
             >
-              Add Today
+              Add for today
             </button>
             <button
               type="button"
               onClick={onOpenNewTodo}
-              className="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap"
+              className="brand-secondary"
             >
-              Schedule &amp; Repeat
+              Choose a date
             </button>
           </div>
         </div>
@@ -478,15 +444,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
       {/* Overdue & Carried Over */}
       {overdueTodos.length > 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <section className="workspace-panel border overflow-hidden">
           <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
             <div>
-              <h2 className="font-display text-sm font-semibold text-red-700">
-                Overdue &amp; Carried Over ({overdueTodos.length})
+              <h2 className="font-display text-base font-semibold text-red-700">
+                Overdue ({overdueTodos.length})
               </h2>
-              <p className="text-xs text-slate-500">
-                Incomplete activities remain actionable here every day until completed.
-              </p>
             </div>
           </div>
           <div className="divide-y divide-slate-100">
@@ -495,31 +458,31 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </section>
       )}
 
-      {/* Due Today */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      {/* Due today */}
+      <section className="workspace-panel border overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h2 className="font-display text-sm font-semibold text-slate-900">
-              Today&apos;s Follow-Ups ({dueTodayTodos.length})
+            <h2 className="font-display text-base font-semibold text-slate-900">
+              Due today ({dueTodayTodos.length})
             </h2>
             <p className="text-xs text-slate-500">
-              Ordered by disciple urgency (Red → Orange → Yellow → Blue → Green).
+              Sorted by priority and time.
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenNewTodo}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1E3A5F] hover:underline whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--brand-link)] hover:underline whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" />
-            New Activity
+            New follow-up
           </button>
         </div>
 
         {dueTodayTodos.length === 0 ? (
           <div className="px-5 py-8 text-center">
             <p className="text-sm text-slate-600">
-              No remaining follow-ups scheduled for today.
+              Nothing else is due today.
             </p>
             <button
               type="button"
@@ -527,7 +490,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
               className="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
-              Schedule a Follow-Up
+              Schedule a follow-up
             </button>
           </div>
         ) : (
@@ -537,12 +500,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
         )}
       </section>
 
-      {/* Completed Today */}
+      {/* Completed today */}
       {completedTodayTodos.length > 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <section className="workspace-panel border overflow-hidden">
           <div className="px-5 py-3 border-b border-slate-200">
-            <h2 className="font-display text-sm font-semibold text-slate-600">
-              Completed Today ({completedTodayTodos.length})
+            <h2 className="font-display text-base font-semibold text-slate-600">
+              Completed today ({completedTodayTodos.length})
             </h2>
           </div>
           <div className="divide-y divide-slate-100">

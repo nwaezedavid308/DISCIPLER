@@ -80,16 +80,18 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Search & Filter Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+      <div className="workspace-panel border p-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
-              type="text"
+              type="search"
+              name="peopleSearch"
+              aria-label="Search people"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by name, email, phone, or location..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              placeholder="Search name, email, phone or location…"
+              className="w-full pl-9 pr-3 min-h-11 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
 
@@ -98,7 +100,8 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowArchived(false)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                aria-pressed={!showArchived}
+                className={`min-h-10 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                   !showArchived
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -109,7 +112,8 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowArchived(true)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
+                aria-pressed={showArchived}
+                className={`min-h-10 px-3 py-1.5 text-xs font-medium rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 ${
                   showArchived
                     ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -120,22 +124,15 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenNewDisciple}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors whitespace-nowrap shrink-0"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              Add Person
-            </button>
+
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <div className="flex items-center gap-2">
-            <label className="text-xs text-slate-500 whitespace-nowrap">Priority:</label>
+            <label htmlFor="people-priority" className="text-xs text-slate-500 whitespace-nowrap">Priority</label>
             <select
-              value={priorityFilter}
+              id="people-priority" value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value as PriorityLevel | 'All')}
               className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             >
@@ -149,9 +146,9 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <label className="text-xs text-slate-500 whitespace-nowrap">Status:</label>
+            <label htmlFor="people-status" className="text-xs text-slate-500 whitespace-nowrap">Status</label>
             <select
-              value={statusFilter}
+              id="people-status" value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as DiscipleStatus | 'All')}
               className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             >
@@ -164,18 +161,18 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
             </select>
           </div>
 
-          <div className="flex items-center gap-2">
-            <label className="text-xs text-slate-500 whitespace-nowrap">Met from:</label>
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="people-met-from" className="text-xs text-slate-500 whitespace-nowrap">Met from</label>
             <input
               type="date"
-              value={dateFrom}
+              id="people-met-from" value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
               className="px-2.5 py-1 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
             <span className="text-xs text-slate-400">to</span>
             <input
               type="date"
-              value={dateTo}
+              aria-label="Met to" value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
               className="px-2.5 py-1 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
@@ -195,112 +192,66 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
       </div>
 
       {/* Directory Table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="workspace-panel border overflow-hidden">
         {filteredDisciples.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-sm text-slate-600">
               {showArchived
-                ? 'No archived disciples match your filters.'
+                ? 'No archived people match your filters.'
                 : hasFilters
-                  ? 'No disciples match your current search or filters.'
+                  ? 'No people match your search.'
                   : 'You have not added any people yet.'}
             </p>
             {!showArchived && !hasFilters && (
               <button
                 type="button"
                 onClick={onOpenNewDisciple}
-                className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors"
+                className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[var(--brand-on-primary)] bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg transition-colors"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                Add First Person
+                Add a person
               </button>
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
-                  <th className="py-3 px-5">Person</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Priority</th>
-                  <th className="py-3 px-4">Contact</th>
-                  <th className="py-3 px-4">Met On</th>
-                  <th className="py-3 px-4">Last Interaction</th>
-                  <th className="py-3 px-5 text-right">Open Tasks</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {filteredDisciples.map((d) => {
-                  const statusCfg = STATUS_CONFIG[d.status];
-                  const priorityCfg = PRIORITY_CONFIG[d.priority];
-                  const lastInteraction = getDiscipleLastInteraction(
-                    d.id,
-                    encounters,
-                    todos
-                  );
-                  const openTaskCount = todos.filter(
-                    (t) => t.discipleId === d.id && !t.completed
-                  ).length;
-
-                  return (
-                    <tr
-                      key={d.id}
-                      onClick={() => onSelectDisciple(d.id)}
-                      className="hover:bg-slate-50 cursor-pointer transition-colors"
-                    >
-                      <td className="py-3.5 px-5">
-                        <div className="font-medium text-slate-900">
-                          {d.firstName} {d.lastName}
-                        </div>
-                        {d.location && (
-                          <div className="text-xs text-slate-500 truncate max-w-[220px]">
-                            {d.location}
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-800">
-                          <span
-                            className="w-2.5 h-2.5 rounded-sm shrink-0"
-                            style={{ backgroundColor: statusCfg.hex }}
-                            aria-hidden="true"
-                          />
-                          {statusCfg.label}
+          <div>
+            <div className="people-list-header" aria-hidden="true">
+              <span>Person</span><span>Faith status and priority</span><span>Last interaction</span><span>Open follow-ups</span>
+            </div>
+            <ul className="divide-y divide-slate-200">
+              {filteredDisciples.map((person) => {
+                const status = STATUS_CONFIG[person.status];
+                const priority = PRIORITY_CONFIG[person.priority];
+                const lastInteraction = getDiscipleLastInteraction(person.id, encounters, todos);
+                const openCount = todos.filter((todo) => todo.discipleId === person.id && !todo.completed).length;
+                const statusClass = person.status.toLowerCase().replace(/\s+/g, '-');
+                return (
+                  <li key={person.id}>
+                    <button type="button" className="people-list-row" onClick={() => onSelectDisciple(person.id)}>
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span className="person-initials" aria-hidden="true">{person.firstName.charAt(0)}{person.lastName.charAt(0)}</span>
+                        <span className="grid min-w-0">
+                          <strong className="truncate text-slate-900">{person.firstName} {person.lastName}</strong>
+                          <span className="truncate text-xs text-slate-600">{person.location || person.email || person.phone || `Met ${formatReadableDate(person.evangelismDate)}`}</span>
                         </span>
-                      </td>
-                      <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-800">
-                          <span
-                            className="w-2.5 h-2.5 rounded-sm shrink-0"
-                            style={{ backgroundColor: priorityCfg.hex }}
-                            aria-hidden="true"
-                          />
-                          {d.priority} · {priorityCfg.label}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600">
-                        <div>{d.phone || '—'}</div>
-                        {d.email && (
-                          <div className="text-slate-500 truncate max-w-[180px]">
-                            {d.email}
-                          </div>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">
-                        {formatReadableDate(d.evangelismDate)}
-                      </td>
-                      <td className="py-3.5 px-4 text-xs font-mono text-slate-600 whitespace-nowrap">
+                      </span>
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        <span className={`status-tag status-${statusClass}`}>{status.label}</span>
+                        <span className={`priority-tag priority-${person.priority.toLowerCase()}`}>{priority.label}</span>
+                      </span>
+                      <span className="text-sm text-slate-600">
+                        <span className="xl:sr-only">Last interaction: </span>
                         {lastInteraction ? formatReadableDate(lastInteraction) : '—'}
-                      </td>
-                      <td className="py-3.5 px-5 text-right font-mono text-xs font-semibold text-slate-900 tabular-nums">
-                        {openTaskCount}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </span>
+                      <span className="flex items-center justify-between gap-2 text-sm text-slate-700">
+                        <span>{openCount}<span className="xl:sr-only"> open follow-ups</span></span>
+                        <span aria-hidden="true" className="text-lg">›</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
       </div>
