@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useDialogFocus } from './useDialogFocus';
 import {
   Archive,
   ArchiveRestore,
@@ -77,8 +78,10 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
 
   const today = getTodayDateStr();
 
+  const dialogRef = useDialogFocus(Boolean(disciple), onClose);
   const discipleEncounters = useMemo(() => {
-    if (!disciple) return [];
+
+  if (!disciple) return [];
     return encounters
       .filter((e) => e.discipleId === disciple.id)
       .sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -138,7 +141,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
             type="button"
             onClick={() => onToggleTodo(todo)}
             aria-label={todo.completed ? 'Mark as incomplete' : 'Mark as completed'}
-            className="mt-0.5 text-slate-400 hover:text-[#1E3A5F] transition-colors shrink-0"
+            className="mt-0.5 text-slate-400 hover:text-[var(--brand-link)] transition-colors shrink-0"
           >
             {todo.completed ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -171,7 +174,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
               {todo.googleCalendarEventId && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-[#1E3A5F]">Synced to Google Calendar</span>
+                  <span className="text-[var(--brand-link)]">Synced to Google Calendar</span>
                 </>
               )}
             </div>
@@ -187,7 +190,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
               type="button"
               onClick={() => onSyncTodoToCalendar(todo)}
               title="Add reminder to Google Calendar"
-              className="p-1.5 text-slate-400 hover:text-[#1E3A5F] rounded-md transition-colors"
+              className="p-1.5 text-slate-400 hover:text-[var(--brand-link)] rounded-md transition-colors"
             >
               <Calendar className="w-3.5 h-3.5" />
             </button>
@@ -215,17 +218,19 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-30 flex justify-end bg-slate-900/35"
+      ref={dialogRef}
+      className="fixed inset-0 z-30 flex justify-end brand-scrim"
       role="dialog"
       aria-modal="true"
       aria-label={`${disciple.firstName} ${disciple.lastName} profile`}
     >
-      <div className="w-full max-w-2xl bg-white h-full border-l border-slate-200 flex flex-col overflow-hidden shadow-xl">
+      <div className="w-full max-w-2xl bg-white h-full border-l border-slate-200 flex flex-col overflow-hidden shadow-xl profile-drawer">
         {/* Top bar */}
-        <div className="px-6 py-5 border-b border-slate-200 flex items-start justify-between gap-4">
-          <div className="min-w-0">
+        <div className="person-hero px-5 sm:px-6 py-5 flex items-start gap-4">
+          <span className="person-initials" aria-hidden="true">{disciple.firstName.charAt(0)}{disciple.lastName.charAt(0)}</span>
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="font-display text-xl font-bold text-slate-900 truncate">
+              <h2 className="font-display text-2xl font-bold text-slate-900 break-words">
                 {disciple.firstName} {disciple.lastName}
               </h2>
               {disciple.archived && (
@@ -263,7 +268,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close profile"
-            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg transition-colors shrink-0"
+            className="icon-action"
           >
             <X className="w-5 h-5" />
           </button>
@@ -275,7 +280,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
             <button
               type="button"
               onClick={() => onScheduleTodo(disciple.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[var(--brand-on-primary)] bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5" />
               Schedule Follow-Up
@@ -288,7 +293,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
-              Record Encounter
+              Record encounter
             </button>
           </div>
 
@@ -350,13 +355,13 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
 
             <div className="space-y-2 text-xs text-slate-600">
               <div>
-                <span className="text-slate-400">Evangelism Day: </span>
+                <span className="text-slate-400">First met: </span>
                 <span className="font-mono font-medium text-slate-800">
                   {formatFullDate(disciple.evangelismDate)}
                 </span>
               </div>
               <div>
-                <span className="text-slate-400">Last Interaction: </span>
+                <span className="text-slate-400">Last interaction: </span>
                 <span className="font-mono font-medium text-slate-800">
                   {lastInteraction ? formatFullDate(lastInteraction) : 'No completed interaction yet'}
                 </span>
@@ -370,28 +375,30 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
           </div>
 
           {/* Sub-navigation tabs */}
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl w-fit" aria-label="Person activity">
             <button
               type="button"
               onClick={() => setActiveTab('followups')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              aria-pressed={activeTab === 'followups'}
+              className={`min-h-10 px-3 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'followups'
                   ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Follow-Up Activities ({activeTodos.length + upcomingTodos.length})
+              Follow-ups ({activeTodos.length + upcomingTodos.length})
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('encounters')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              aria-pressed={activeTab === 'encounters'}
+              className={`min-h-10 px-3 py-1.5 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 activeTab === 'encounters'
                   ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Encounter History ({discipleEncounters.length})
+              Encounter history ({discipleEncounters.length})
             </button>
           </div>
 
@@ -451,7 +458,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
                 >
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-semibold text-slate-900">
-                      Log New Encounter
+                      Record an encounter
                     </h4>
                     <button
                       type="button"
@@ -463,10 +470,10 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
-                        Interaction Type
+                      <label htmlFor="encounter-type" className="block text-xs font-medium text-slate-700 mb-1">
+                        Encounter type
                       </label>
-                      <select
+                      <select id="encounter-type"
                         value={encType}
                         onChange={(e) => setEncType(e.target.value as EncounterType)}
                         className="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
@@ -479,10 +486,10 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1">
+                      <label htmlFor="encounter-date" className="block text-xs font-medium text-slate-700 mb-1">
                         Date
                       </label>
-                      <input
+                      <input id="encounter-date"
                         type="date"
                         required
                         value={encDate}
@@ -492,24 +499,24 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1">
-                      What happened / Notes
+                    <label htmlFor="encounter-notes" className="block text-xs font-medium text-slate-700 mb-1">
+                      What happened?
                     </label>
-                    <textarea
+                    <textarea id="encounter-notes"
                       required
                       rows={3}
                       value={encNotes}
                       onChange={(e) => setEncNotes(e.target.value)}
-                      placeholder="Document Scripture discussed, prayer points, or personal updates..."
+                      placeholder="What did you discuss or pray about?"
                       className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                     />
                   </div>
                   <div className="flex justify-end">
                     <button
                       type="submit"
-                      className="px-3.5 py-1.5 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors"
+                      className="px-3.5 py-1.5 text-xs font-medium text-[var(--brand-on-primary)] bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg transition-colors"
                     >
-                      Save Encounter
+                      Save encounter
                     </button>
                   </div>
                 </form>
@@ -517,17 +524,17 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
 
               {discipleEncounters.length === 0 ? (
                 <p className="text-xs text-slate-500 py-4">
-                  No encounters logged yet.
+                  No encounters yet. Record a conversation to start the history.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-200 border-y border-slate-200">
+                <ol aria-label="Encounter history">
                   {discipleEncounters.map((enc) => (
-                    <div key={enc.id} className="py-4 flex items-start justify-between gap-4">
+                    <li key={enc.id} className="timeline-entry flex items-start justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2 text-xs text-slate-500">
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                           <span className="font-semibold text-slate-900">{enc.type}</span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-mono">{formatFullDate(enc.date)}</span>
+                          <time dateTime={enc.date}>{formatFullDate(enc.date)}</time>
                         </div>
                         <p className="text-sm text-slate-700 mt-1.5 leading-relaxed whitespace-pre-line">
                           {enc.notes}
@@ -537,13 +544,14 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
                         type="button"
                         onClick={() => onDeleteEncounter(enc.id)}
                         title="Delete encounter"
-                        className="p-1.5 text-slate-400 hover:text-red-600 rounded-md transition-colors shrink-0"
+                        aria-label={`Delete ${enc.type} on ${formatFullDate(enc.date)}`}
+                        className="icon-action hover:!text-[var(--brand-critical)]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ol>
               )}
             </div>
           )}

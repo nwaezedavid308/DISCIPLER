@@ -1,3 +1,4 @@
+import { useDialogFocus } from './useDialogFocus';
 import React from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 
@@ -26,11 +27,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  const dialogRef = useDialogFocus(open, () => { if (!isBusy) onCancel(); });
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center brand-scrim px-4"
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
@@ -92,7 +95,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
             className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors whitespace-nowrap shrink-0 disabled:opacity-60 ${
               destructive
                 ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-[#1E3A5F] hover:bg-[#162C49]'
+                : 'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)]'
             }`}
           >
             {isBusy ? 'Processing...' : confirmLabel}

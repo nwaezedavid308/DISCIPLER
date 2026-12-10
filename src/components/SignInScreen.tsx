@@ -1,5 +1,6 @@
 import React from 'react';
 import { Calendar, Users, ShieldCheck, CheckSquare } from 'lucide-react';
+import { BrandLockup, ProductCredits } from './Brand';
 import { GoogleSignInButton } from './GoogleSignInButton';
 
 interface SignInScreenProps {
@@ -14,13 +15,11 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
   errorMessage,
 }) => {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
+    <div className="main-stage flex flex-col justify-between">
       <header className="w-full border-b border-slate-200 bg-white">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between gap-8">
-          <span className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
-            Discipler
-          </span>
-          <span className="text-xs text-slate-500 whitespace-nowrap shrink-0">
+          <BrandLockup />
+          <span className="hidden sm:block text-xs text-slate-500 whitespace-nowrap shrink-0 pr-12">
             Personal Evangelism &amp; Follow-Up
           </span>
         </div>
@@ -28,19 +27,23 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
 
       <main className="flex-1 flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <section className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-8 flex flex-col justify-between">
+          <section className="lg:col-span-7 workspace-hero signin-hero !block !mb-0">
             <div>
               <p className="text-xs font-medium text-slate-500 mb-3">
-                Intentional Discipleship Workspace
+                Personal discipleship
               </p>
               <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight [text-wrap:balance] mb-4">
-                Turn every evangelism encounter into consistent follow-up.
+                The encounter is just the beginning.
               </h1>
               <p className="text-base text-slate-600 leading-relaxed mb-8">
                 Keep a private, structured record of the people you meet, what you discussed,
                 and what needs prayer, a phone call, or a visit next.
               </p>
 
+              <div className="signin-photos" aria-hidden="true">
+                <img src="/brand/prayer.webp" alt="" width="700" height="900" />
+                <img src="/brand/welcome.webp" alt="" width="700" height="900" />
+              </div>
               <div className="space-y-4 border-t border-slate-100 pt-6">
                 <div className="flex items-start gap-3">
                   <Users className="w-4 h-4 text-slate-700 mt-1 shrink-0" />
@@ -79,7 +82,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
             </div>
           </section>
 
-          <section className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-8 flex flex-col justify-between">
+          <section className="lg:col-span-5 brand-dialog p-8 flex flex-col justify-between">
             <div>
               <h2 className="font-display text-xl font-semibold text-slate-900 mb-2">
                 Sign in with your Google Account
@@ -115,6 +118,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
           </section>
         </div>
       </main>
+      <div className="mx-auto px-6 w-full max-w-5xl"><ProductCredits /></div>
     </div>
   );
 };

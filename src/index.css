@@ -1,10 +1,12 @@
 @import "tailwindcss";
+@import "./brand-tokens.css";
+@import "./brand.css";
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Inter', ui-monospace, SFMono-Regular, monospace;
   }
 
   body {
@@ -84,3 +86,5 @@
 .gsi-material-button-contents {
   white-space: nowrap;
 }
+
+.gsi-material-button:focus-visible{outline:2px solid var(--brand-focus);outline-offset:3px}

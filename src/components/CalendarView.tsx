@@ -197,7 +197,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               <button
                 type="button"
                 onClick={onRequestReconnect}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#1E3A5F] hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--brand-link)] hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap"
               >
                 Connect Google Calendar
               </button>
@@ -256,7 +256,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   <span
                     className={`font-mono text-xs font-semibold tabular-nums inline-flex items-center justify-center w-6 h-6 rounded-md ${
                       isToday
-                        ? 'bg-[#1E3A5F] text-white'
+                        ? 'bg-[var(--brand-primary)] text-[var(--brand-on-primary)]'
                         : inCurrentMonth
                           ? 'text-slate-800'
                           : 'text-slate-400'
@@ -266,14 +266,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   </span>
                 </div>
 
-                <div className="space-y-0.5 text-[11px] leading-tight">
+                <div className="space-y-0.5 text-xs leading-tight">
                   {metCount > 0 && (
                     <div className="text-emerald-700 font-medium truncate tabular-nums">
                       {metCount} met
                     </div>
                   )}
                   {taskCount > 0 && (
-                    <div className="text-[#1E3A5F] font-medium truncate tabular-nums">
+                    <div className="text-[var(--brand-link)] font-medium truncate tabular-nums">
                       {taskCount} due
                     </div>
                   )}
@@ -310,7 +310,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <button
               type="button"
               onClick={() => onAddTodoForDate(selectedDate)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[var(--brand-on-primary)] bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg transition-colors whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Todo
@@ -356,7 +356,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                           </span>
                         </p>
                       </div>
-                      <span className="text-xs font-medium text-[#1E3A5F] shrink-0">
+                      <span className="text-xs font-medium text-[var(--brand-link)] shrink-0">
                         Open
                       </span>
                     </button>
@@ -387,7 +387,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onToggleTodo(t)}
-                        className="mt-0.5 text-slate-400 hover:text-[#1E3A5F] shrink-0"
+                        className="mt-0.5 text-slate-400 hover:text-[var(--brand-link)] shrink-0"
                       >
                         {t.completed ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -438,7 +438,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 <button
                   type="button"
                   onClick={onRequestReconnect}
-                  className="font-semibold text-[#1E3A5F] hover:underline whitespace-nowrap shrink-0"
+                  className="font-semibold text-[var(--brand-link)] hover:underline whitespace-nowrap shrink-0"
                 >
                   Reconnect
                 </button>

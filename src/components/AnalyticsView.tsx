@@ -206,7 +206,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onSelectDisciple(d.id)}
-                          className="font-semibold text-[#1E3A5F] hover:underline"
+                          className="font-semibold text-[var(--brand-link)] hover:underline"
                         >
                           {d.firstName} {d.lastName}
                         </button>

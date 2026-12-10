@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useDialogFocus } from './useDialogFocus';
 import {
   AlertCircle,
   BookUser,
@@ -146,6 +147,7 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
     });
   }, [existingDisciples, firstName, lastName, email, phone, editingDisciple]);
 
+  const dialogRef = useDialogFocus(open, onClose);
   if (!open) return null;
 
   const handleImportContact = (contact: GoogleContactItem) => {
@@ -192,7 +194,8 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4 py-6 overflow-y-auto"
+      className="fixed inset-0 z-40 flex items-center justify-center brand-scrim px-4 py-6 overflow-y-auto"
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="disciple-modal-title"
@@ -251,7 +254,7 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
                 <button
                   type="button"
                   onClick={onRequestReconnect}
-                  className="px-3 py-1.5 text-xs font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg whitespace-nowrap shrink-0"
+                  className="px-3 py-1.5 text-xs font-medium text-[var(--brand-on-primary)] bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg whitespace-nowrap shrink-0"
                 >
                   Reconnect Google
                 </button>
@@ -297,7 +300,7 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
                         {[c.phone, c.email].filter(Boolean).join(' · ') || 'No phone or email'}
                       </p>
                     </div>
-                    <span className="text-xs font-medium text-[#1E3A5F] whitespace-nowrap shrink-0">
+                    <span className="text-xs font-medium text-[var(--brand-link)] whitespace-nowrap shrink-0">
                       Select
                     </span>
                   </button>
@@ -549,7 +552,7 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-sm font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="px-4 py-2 text-sm font-medium text-[var(--brand-on-primary)] bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               {editingDisciple ? 'Save Changes' : 'Save Disciple'}
             </button>

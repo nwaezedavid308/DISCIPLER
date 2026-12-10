@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Check, Repeat, X } from 'lucide-react';
+import { useDialogFocus } from './useDialogFocus';
 import {
   ACTIVITY_TYPES,
   ActivityType,
@@ -116,6 +117,7 @@ export const TodoModal: React.FC<TodoModalProps> = ({
       .slice(0, 6);
   }, [mentionQuery, activeDisciples]);
 
+  const dialogRef = useDialogFocus(open, onClose);
   if (!open) return null;
 
   const handleTitleChange = (val: string) => {
@@ -195,35 +197,37 @@ export const TodoModal: React.FC<TodoModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4 py-6 overflow-y-auto"
+      ref={dialogRef}
+      className="fixed inset-0 z-40 flex items-center justify-center brand-scrim px-4 py-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="todo-modal-title"
     >
-      <div className="w-full max-w-xl bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden my-auto">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+      <div className="brand-dialog w-full max-w-2xl overflow-hidden my-auto">
+        <div className="schedule-hero flex items-start justify-between gap-3 px-5 sm:px-7 py-5">
           <div>
             <h2
               id="todo-modal-title"
-              className="font-display text-lg font-semibold text-slate-900"
+              className="font-display text-2xl font-bold tracking-tight text-slate-900"
             >
-              {editingTodo ? 'Edit Follow-Up Activity' : 'New Follow-Up Activity'}
+              {editingTodo ? 'Edit follow-up' : 'Schedule a follow-up'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Type <span className="font-mono font-semibold text-slate-700">@</span> in the task title to link an existing disciple.
+              Choose the next step and when you want to take it.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg transition-colors"
+            className="icon-action"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <form onSubmit={handleSubmit}>
+          <div className="schedule-body px-5 sm:px-7 py-5 space-y-5">
           {validationError && (
             <div
               role="alert"
@@ -233,10 +237,8 @@ export const TodoModal: React.FC<TodoModalProps> = ({
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-2">
-              Activity Type
-            </label>
+          <fieldset>
+            <legend className="block text-slate-700 mb-2">Activity</legend>
             <div className="flex flex-wrap gap-1.5">
               {ACTIVITY_TYPES.map((type) => {
                 const active = activityType === type;
@@ -245,11 +247,8 @@ export const TodoModal: React.FC<TodoModalProps> = ({
                     key={type}
                     type="button"
                     onClick={() => setActivityType(type)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`}
+                    aria-pressed={active}
+                    className="segment-choice px-3 text-sm font-medium whitespace-nowrap"
                   >
                     {type}
                   </button>
@@ -261,23 +260,27 @@ export const TodoModal: React.FC<TodoModalProps> = ({
                 type="text"
                 value={customActivityLabel}
                 onChange={(e) => setCustomActivityLabel(e.target.value)}
-                placeholder="Specify activity type (e.g., Coffee meetup, Hospital visit)"
+                name="customActivity"
+                aria-label="Custom activity"
+                placeholder="Coffee meetup…"
                 className="mt-2.5 w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
               />
             )}
-          </div>
+          </fieldset>
 
           <div className="relative">
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Activity Title <span className="text-red-600">*</span>
+            <label htmlFor="todo-title" className="block text-xs font-medium text-slate-700 mb-1.5">
+              Title <span className="text-red-600">*</span>
             </label>
-            <input
+            <input id="todo-title" name="title"
               ref={titleInputRef}
+              data-initial-focus
+              autoComplete="off"
               type="text"
               required
               value={title}
               onChange={(e) => handleTitleChange(e.target.value)}
-              placeholder="e.g., Call @David Okafor at 6:00 PM"
+              placeholder="Call @David Okafor…"
               className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
 
@@ -312,15 +315,15 @@ export const TodoModal: React.FC<TodoModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Linked Disciple
+            <label htmlFor="todo-person" className="block text-xs font-medium text-slate-700 mb-1.5">
+              Person
             </label>
-            <select
+            <select id="todo-person" name="person"
               value={discipleId || ''}
               onChange={(e) => setDiscipleId(e.target.value || null)}
               className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             >
-              <option value="">No specific person linked</option>
+              <option value="">No person selected</option>
               {activeDisciples.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.firstName} {d.lastName} ({d.priority} · {d.status})
@@ -331,10 +334,10 @@ export const TodoModal: React.FC<TodoModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                Due Date <span className="text-red-600">*</span>
+              <label htmlFor="todo-date" className="block text-xs font-medium text-slate-700 mb-1.5">
+                Date <span className="text-red-600">*</span>
               </label>
-              <input
+              <input id="todo-date" name="date"
                 type="date"
                 required
                 value={dueDate}
@@ -343,10 +346,10 @@ export const TodoModal: React.FC<TodoModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              <label htmlFor="todo-time" className="block text-xs font-medium text-slate-700 mb-1.5">
                 Time <span className="text-slate-400">(optional)</span>
               </label>
-              <input
+              <input id="todo-time" name="time"
                 type="time"
                 value={dueTime}
                 onChange={(e) => setDueTime(e.target.value)}
@@ -355,18 +358,17 @@ export const TodoModal: React.FC<TodoModalProps> = ({
             </div>
           </div>
 
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 mb-2">
-              <Repeat className="w-3.5 h-3.5 text-slate-500" />
-              Recurrence
-            </label>
+          <fieldset className="p-4 rounded-2xl border border-slate-200 bg-slate-50">
+            <legend className="px-1.5 flex items-center gap-1.5 text-slate-700">
+              <Repeat className="w-4 h-4" aria-hidden="true" /> Repeat
+            </legend>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(
                 [
                   { id: 'once', label: 'One-time' },
                   { id: 'daily', label: 'Daily' },
                   { id: 'weekly', label: 'Weekly' },
-                  { id: 'custom', label: 'Every X days' },
+                  { id: 'custom', label: 'Custom' },
                 ] as const
               ).map((opt) => {
                 const active = frequency === opt.id;
@@ -375,11 +377,8 @@ export const TodoModal: React.FC<TodoModalProps> = ({
                     key={opt.id}
                     type="button"
                     onClick={() => setFrequency(opt.id)}
-                    className={`px-3 py-2 text-xs font-medium rounded-lg border flex items-center justify-between transition-colors ${
-                      active
-                        ? 'border-slate-900 bg-slate-50 text-slate-900 ring-1 ring-slate-900'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                    }`}
+                    aria-pressed={active}
+                    className="segment-choice px-3 text-sm font-medium flex items-center justify-between gap-1"
                   >
                     <span className="whitespace-nowrap">{opt.label}</span>
                     {active && <Check className="w-3.5 h-3.5 shrink-0" />}
@@ -390,8 +389,9 @@ export const TodoModal: React.FC<TodoModalProps> = ({
 
             {frequency === 'custom' && (
               <div className="mt-2.5 flex items-center gap-2 text-sm text-slate-700">
-                <span>Repeat every</span>
+                <label htmlFor="todo-repeat-days">Repeat every</label>
                 <input
+                  id="todo-repeat-days" name="repeatDays"
                   type="number"
                   min={1}
                   max={365}
@@ -399,16 +399,16 @@ export const TodoModal: React.FC<TodoModalProps> = ({
                   onChange={(e) => setIntervalDays(Math.max(1, Number(e.target.value) || 1))}
                   className="w-20 px-2.5 py-1.5 text-sm font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                 />
-                <span>day(s)</span>
+                <span>{intervalDays === 1 ? 'day' : 'days'}</span>
               </div>
             )}
-          </div>
+          </fieldset>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1.5">
-              Follow-Up Notes <span className="text-slate-400">(optional)</span>
+            <label htmlFor="todo-notes" className="block text-xs font-medium text-slate-700 mb-1.5">
+              Notes <span className="text-slate-400">(optional)</span>
             </label>
-            <textarea
+            <textarea id="todo-notes" name="notes"
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -423,7 +423,7 @@ export const TodoModal: React.FC<TodoModalProps> = ({
                 type="checkbox"
                 checked={syncToCalendar}
                 onChange={(e) => setSyncToCalendar(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1E3A5F] focus:ring-slate-900"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[var(--brand-link)] focus:ring-slate-900"
               />
               <div className="flex-1">
                 <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
@@ -433,17 +433,15 @@ export const TodoModal: React.FC<TodoModalProps> = ({
                     : 'Create reminder in Google Calendar'}
                 </span>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  You will be asked to confirm before creating or updating the Google Calendar event.
+                  You’ll confirm the event before it is added to Google Calendar.
                 </p>
               </div>
             </label>
 
             {syncToCalendar && (
               <div className="pl-7 flex items-center gap-3">
-                <label className="text-xs font-medium text-slate-700 whitespace-nowrap">
-                  Notify before:
-                </label>
-                <select
+                <label htmlFor="todo-reminder" className="text-slate-700">Notify before</label>
+                <select id="todo-reminder" name="reminderMinutes"
                   value={reminderMinutes}
                   onChange={(e) => setReminderMinutes(Number(e.target.value))}
                   className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
@@ -457,19 +455,20 @@ export const TodoModal: React.FC<TodoModalProps> = ({
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+          </div>
+          <div className="schedule-actions flex items-center justify-end gap-3 px-5 sm:px-7 py-3 border-t border-slate-200">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+              className="brand-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-sm font-medium text-white bg-[#1E3A5F] hover:bg-[#162C49] rounded-lg transition-colors whitespace-nowrap shrink-0"
+              className="brand-action"
             >
-              {editingTodo ? 'Save Activity' : 'Add Follow-Up'}
+              {editingTodo ? 'Save changes' : 'Schedule follow-up'}
             </button>
           </div>
         </form>
