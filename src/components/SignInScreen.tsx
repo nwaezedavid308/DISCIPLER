@@ -118,7 +118,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
           </section>
         </div>
       </main>
-      <div className="mx-auto px-6 w-full max-w-5xl"><ProductCredits /></div>
+      <div className="mx-auto px-6 w-full max-w-5xl"><a className="brand-link" href="/website/">Visit Discipler website <span aria-hidden="true">↗</span></a><ProductCredits /></div>
     </div>
   );
 };

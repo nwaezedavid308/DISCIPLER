@@ -808,6 +808,7 @@ export default function App() {
               </button>
             );
           })}
+          <a href="/website/" className="app-nav-item flex items-center gap-3 text-sm font-semibold text-slate-600">Visit Discipler website <span aria-hidden="true">↗</span></a>
         </nav>
         <div className="p-4 space-y-3">
           <div className="rail-note hidden lg:block">
@@ -905,6 +906,7 @@ export default function App() {
               onSelectDisciple={(id) => setSelectedDiscipleId(id)}
             />
           )}
+          <a className="brand-link mt-6" href="/website/">Visit Discipler website <span aria-hidden="true">↗</span></a>
           <ProductCredits />
         </main>
       </div>
