@@ -61,7 +61,7 @@ export default function App() {
   const [todos, setTodos] = useState(initialWorkspace.todos);
 
   // Navigation & UI state
-  const [activeTab, setActiveTab] = useState<NavTab>('today');
+  const [activeTab, setActiveTab] = useState<NavTab>('analytics');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Modals & Profile Drawer
@@ -358,17 +358,17 @@ export default function App() {
     icon: React.ComponentType<{ className?: string }>;
     badge?: number;
   }> = [
+    { id: 'analytics', label: 'Dashboard', icon: BarChart3 },
     { id: 'today', label: 'Today', icon: CheckSquare, badge: todayBadgeCount },
     { id: 'people', label: 'People', icon: Users },
     { id: 'calendar', label: 'Calendar', icon: CalendarIcon },
-    { id: 'analytics', label: 'Overview', icon: BarChart3 },
   ];
 
   const pageHeading: Record<NavTab, { title: string; subtitle: string }> = {
     today: { title: 'Today’s follow-ups', subtitle: 'See who you planned to call, pray for or meet today.' },
     people: { title: 'People', subtitle: 'Find the people you’ve met and pick up the thread of each conversation.' },
     calendar: { title: 'Calendar', subtitle: 'See encounters and follow-ups by date.' },
-    analytics: { title: 'Overview', subtitle: 'Review recent encounters and upcoming follow-ups.' },
+    analytics: { title: 'Hello, Edozie', subtitle: 'How are you today?' },
   };
 
   const addPersonButton = (
@@ -441,7 +441,7 @@ export default function App() {
         <main id="main-content" className="workspace-main flex-1">
           <section className="workspace-hero">
             <div className="workspace-hero-copy">
-              {activeTab === 'today' && <p className="workspace-eyebrow">{formatFullDate(today)}</p>}
+              {(activeTab === 'today' || activeTab === 'analytics') && <p className="workspace-eyebrow">{formatFullDate(today)}</p>}
               <h1 className="workspace-title">{pageHeading[activeTab].title}</h1>
               <p>{pageHeading[activeTab].subtitle}</p>
               <div className="mt-4 lg:hidden">{activeTab === 'people' ? addPersonButton : addFollowUpButton}</div>
@@ -488,12 +488,29 @@ export default function App() {
           )}
 
           {activeTab === 'analytics' && (
-            <AnalyticsView
-              disciples={disciples}
-              encounters={encounters}
-              todos={todos}
-              onSelectDisciple={(id) => setSelectedDiscipleId(id)}
-            />
+            <>
+              <div className="workspace-panel mb-6 flex flex-wrap items-center justify-between gap-3 border p-4 sm:p-5">
+                <div>
+                  <h2 className="font-display text-lg font-bold">Your workspace at a glance</h2>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {todayBadgeCount === 0 ? 'Nothing is due today.' : `${todayBadgeCount} ${todayBadgeCount === 1 ? 'follow-up needs' : 'follow-ups need'} your attention.`}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="brand-secondary" onClick={() => setActiveTab('today')}>View today</button>
+                  {addPersonButton}
+                  {disciples.length === 0 && encounters.length === 0 && todos.length === 0 && (
+                    <button type="button" className="brand-link" onClick={handleLoadSampleData}>Explore with sample data</button>
+                  )}
+                </div>
+              </div>
+              <AnalyticsView
+                disciples={disciples}
+                encounters={encounters}
+                todos={todos}
+                onSelectDisciple={(id) => setSelectedDiscipleId(id)}
+              />
+            </>
           )}
           <a className="brand-link mt-6" href="/website/">Visit Discipler website <span aria-hidden="true">↗</span></a>
           <ProductCredits />

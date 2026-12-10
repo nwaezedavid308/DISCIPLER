@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ShareEncounterDialog } from './ShareEncounterDialog';
 import { useDialogFocus } from './useDialogFocus';
 import {
   Archive,
@@ -10,6 +11,7 @@ import {
   MapPin,
   Phone,
   Plus,
+  Share2,
   Trash2,
   X,
 } from 'lucide-react';
@@ -68,6 +70,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
   onDeleteTodo,
 }) => {
   const [activeTab, setActiveTab] = useState<'followups' | 'encounters'>('followups');
+  const [shareEncounter, setShareEncounter] = useState<Encounter | null>(null);
   const [showNewEncounter, setShowNewEncounter] = useState(false);
   const [encType, setEncType] = useState<EncounterType>('Phone call');
   const [encDate, setEncDate] = useState(getTodayDateStr());
@@ -521,6 +524,10 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
                           {enc.notes}
                         </p>
                       </div>
+                      <div className="flex flex-wrap items-start gap-1">
+                        <button type="button" className="icon-action" aria-label="Share encounter" title="Share encounter" onClick={() => setShareEncounter(enc)}>
+                          <Share2 size={16} />
+                        </button>
                       <button
                         type="button"
                         onClick={() => onDeleteEncounter(enc.id)}
@@ -530,6 +537,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
+                      </div>
                     </li>
                   ))}
                 </ol>
@@ -538,6 +546,9 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
           )}
         </div>
       </div>
+      {shareEncounter?.discipleId === disciple.id && (
+        <ShareEncounterDialog key={shareEncounter.id} encounter={shareEncounter} onClose={() => setShareEncounter(null)} />
+      )}
     </div>
   );
 };
