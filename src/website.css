@@ -285,3 +285,71 @@ h3 { font-size: 1.3rem; letter-spacing: -.035em; }
   [data-parallax] { translate: none; }
   .site-button { transition: none; }
 }
+
+body {
+  --paper-grain: radial-gradient(circle, color-mix(in srgb, var(--brand-on-background) 7%, transparent) .5px, transparent .72px) 0 0 / 5px 7px;
+  --signature-gold: #F7B81E;
+  background: var(--paper-grain), var(--brand-background);
+}
+
+.site-button { border-radius: 999px; }
+
+.hero {
+  background:
+    var(--paper-grain),
+    radial-gradient(ellipse at 12% 70%, var(--site-mist), transparent 63%),
+    radial-gradient(ellipse at 96% 1%, var(--site-mist), transparent 53%),
+    var(--brand-surface);
+}
+
+.photo-strip { position: relative; }
+.photo-panel { border: 7px solid var(--brand-surface); box-shadow: var(--brand-elevation-low); }
+.photo-panel:nth-child(2) { rotate: -3deg; }
+.photo-panel:last-child { rotate: 3deg; }
+
+.story-note {
+  position: absolute;
+  z-index: 1;
+  right: 20%;
+  bottom: -2%;
+  max-width: min(54%, 220px);
+  padding: 17px 20px;
+  border: 1px solid var(--brand-outline-subtle);
+  border-radius: 16px;
+  background: var(--paper-grain), var(--brand-secondary-container);
+  box-shadow: var(--brand-elevation-overlay);
+  rotate: -5deg;
+}
+.story-note p { margin: 0 0 7px; font: 650 clamp(.95rem, 2vw, 1.25rem)/1.15 'Space Grotesk', sans-serif; }
+.story-note > span:last-child { font-size: .74rem; color: var(--brand-on-secondary-container); }
+.paper-pin {
+  display: block;
+  position: absolute;
+  inset: -4px auto auto 48%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--signature-gold);
+}
+
+.commission {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 80px);
+  margin-block: clamp(44px,8vw,105px) 0;
+  padding: clamp(22px, 5vw, 64px);
+  border-radius: 24px;
+  border: 1px solid var(--brand-outline-subtle);
+  background: var(--paper-grain), var(--brand-surface);
+  box-shadow: var(--brand-elevation-low);
+}
+.commission-copy p:not(.eyebrow) { color: var(--brand-on-surface-muted); margin: 18px 0 0; }
+.commission img { width: 100%; max-height: 390px; aspect-ratio: 1.14; object-fit: cover; border-radius: 18px; }
+.followup-example { background: var(--paper-grain), var(--brand-surface); }
+
+@media (max-width: 700px) {
+  .commission { grid-template-columns: minmax(0,1fr); }
+  .story-note { right: 1%; bottom: -6%; }
+  .photo-panel { border-width: 5px; }
+}

@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  Calendar,
   CheckCircle2,
   Circle,
   Edit2,
@@ -29,14 +28,12 @@ import { TodoFormSubmitPayload } from './TodoModal';
 interface TodayViewProps {
   disciples: Disciple[];
   todos: FollowUpTodo[];
-  hasGoogleToken: boolean;
   onOpenNewDisciple: () => void;
   onOpenNewTodo: () => void;
   onQuickCreateTodo: (payload: TodoFormSubmitPayload) => void;
   onToggleTodo: (todo: FollowUpTodo) => void;
   onEditTodo: (todo: FollowUpTodo) => void;
   onDeleteTodo: (todo: FollowUpTodo) => void;
-  onSyncTodoToCalendar: (todo: FollowUpTodo) => void;
   onOpenDiscipleProfile: (discipleId: string) => void;
   onLoadSampleData: () => void;
 }
@@ -44,14 +41,12 @@ interface TodayViewProps {
 export const TodayView: React.FC<TodayViewProps> = ({
   disciples,
   todos,
-  hasGoogleToken,
   onOpenNewDisciple,
   onOpenNewTodo,
   onQuickCreateTodo,
   onToggleTodo,
   onEditTodo,
   onDeleteTodo,
-  onSyncTodoToCalendar,
   onOpenDiscipleProfile,
   onLoadSampleData,
 }) => {
@@ -175,8 +170,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
       title: quickTitle.trim(),
       dueDate: today,
       recurrence: { frequency: 'once', intervalDays: 1 },
-      syncToCalendar: false,
-      reminderMinutes: 30,
     });
     setQuickTitle('');
     setQuickDiscipleId(null);
@@ -267,12 +260,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   </span>
                 </>
               )}
-              {todo.googleCalendarEventId && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-[var(--brand-link)]">In Google Calendar</span>
-                </>
-              )}
             </div>
 
             {todo.notes && (
@@ -282,21 +269,6 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </div>
 
         <div className="flex items-center shrink-0 max-[460px]:flex-col">
-          {!todo.completed && !todo.googleCalendarEventId && (
-            <button
-              type="button"
-              onClick={() => onSyncTodoToCalendar(todo)}
-              aria-label="Set Google Calendar reminder"
-              title={
-                hasGoogleToken
-                  ? 'Add reminder to Google Calendar'
-                  : 'Connect Google Calendar to sync reminder'
-              }
-              className="icon-action"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-            </button>
-          )}
           <button
             type="button"
             onClick={() => onEditTodo(todo)}
@@ -321,14 +293,14 @@ export const TodayView: React.FC<TodayViewProps> = ({
   if (disciples.length === 0 && todos.length === 0) {
     return (
       <div className="space-y-6">
-        <div className="workspace-panel border p-10 text-center max-w-2xl mx-auto mt-6">
+        <div className="workspace-panel welcome-note border p-7 sm:p-10 max-w-2xl mt-6">
           <h2 className="font-display text-xl font-semibold text-slate-900">
-            Start with one person
+            Who did you meet?
           </h2>
-          <p className="text-sm text-slate-600 mt-2 max-w-md mx-auto leading-relaxed">
-            Add someone you met, record what you discussed, or schedule the next conversation.
+          <p className="text-sm text-slate-600 mt-2 max-w-md leading-relaxed">
+            Add someone you met and jot down what you talked about. You can plan the next conversation from their profile.
           </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={onOpenNewDisciple}
@@ -397,7 +369,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
       {/* Quick-add follow-up with @mention */}
       <form
         onSubmit={handleQuickSubmit}
-        className="workspace-panel border p-4 relative"
+        className="workspace-panel quick-note border p-4 relative"
       >
         <p className="mb-3 text-sm font-semibold text-slate-900">Quick follow-up</p>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">

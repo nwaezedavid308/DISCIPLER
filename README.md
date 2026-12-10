@@ -11,7 +11,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-The app uses the existing Firebase configuration in `firebase-applet-config.json`. Google sign-in requires the app's host to be an authorized domain for that Firebase project. Google Calendar and Contacts use permissions requested during sign-in.
+Open the app directly to start. People, notes and follow-ups are saved in this browser. The landing page is at `/website/`.
 
 Run `bun run lint` to type-check and `bun run build` to create the production build.
 

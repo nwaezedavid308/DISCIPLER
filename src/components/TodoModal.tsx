@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, Check, Repeat, X } from 'lucide-react';
+import { Check, Repeat, X } from 'lucide-react';
 import { useDialogFocus } from './useDialogFocus';
 import {
   ACTIVITY_TYPES,
@@ -21,8 +21,6 @@ export interface TodoFormSubmitPayload {
   dueDate: string;
   dueTime?: string;
   recurrence: RecurrenceRule;
-  syncToCalendar: boolean;
-  reminderMinutes: number;
 }
 
 interface TodoModalProps {
@@ -31,7 +29,6 @@ interface TodoModalProps {
   defaultDate?: string;
   defaultDiscipleId?: string | null;
   disciples: Disciple[];
-  hasGoogleToken: boolean;
   onClose: () => void;
   onSubmit: (payload: TodoFormSubmitPayload) => void;
 }
@@ -42,7 +39,6 @@ export const TodoModal: React.FC<TodoModalProps> = ({
   defaultDate,
   defaultDiscipleId,
   disciples,
-  hasGoogleToken,
   onClose,
   onSubmit,
 }) => {
@@ -60,8 +56,6 @@ export const TodoModal: React.FC<TodoModalProps> = ({
   const [frequency, setFrequency] = useState<RecurrenceFrequency>('once');
   const [intervalDays, setIntervalDays] = useState<number>(3);
   const [notes, setNotes] = useState('');
-  const [syncToCalendar, setSyncToCalendar] = useState(false);
-  const [reminderMinutes, setReminderMinutes] = useState<number>(30);
   const [validationError, setValidationError] = useState<string | null>(null);
 
   // @mention autocomplete state
@@ -84,8 +78,6 @@ export const TodoModal: React.FC<TodoModalProps> = ({
       setFrequency(editingTodo.recurrence.frequency);
       setIntervalDays(editingTodo.recurrence.intervalDays || 3);
       setNotes(editingTodo.notes || '');
-      setSyncToCalendar(Boolean(editingTodo.googleCalendarEventId));
-      setReminderMinutes(editingTodo.reminderMinutes ?? 30);
     } else {
       const preselected = defaultDiscipleId
         ? disciples.find((d) => d.id === defaultDiscipleId)
@@ -101,10 +93,8 @@ export const TodoModal: React.FC<TodoModalProps> = ({
       setFrequency('once');
       setIntervalDays(3);
       setNotes('');
-      setSyncToCalendar(hasGoogleToken);
-      setReminderMinutes(30);
     }
-  }, [open, editingTodo, defaultDate, defaultDiscipleId, disciples, hasGoogleToken]);
+  }, [open, editingTodo, defaultDate, defaultDiscipleId, disciples]);
 
   const mentionSuggestions = useMemo(() => {
     if (mentionQuery === null) return [];
@@ -190,8 +180,6 @@ export const TodoModal: React.FC<TodoModalProps> = ({
         frequency,
         intervalDays: computedInterval,
       },
-      syncToCalendar,
-      reminderMinutes,
     });
   };
 
@@ -415,44 +403,6 @@ export const TodoModal: React.FC<TodoModalProps> = ({
               placeholder="Scripture to read, prayer points, or key topics for this follow-up..."
               className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
-          </div>
-
-          <div className="p-4 rounded-lg border border-slate-200 bg-slate-50 space-y-3">
-            <label className="flex items-start gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={syncToCalendar}
-                onChange={(e) => setSyncToCalendar(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[var(--brand-link)] focus:ring-slate-900"
-              />
-              <div className="flex-1">
-                <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
-                  <Calendar className="w-4 h-4 text-slate-600" />
-                  {editingTodo?.googleCalendarEventId
-                    ? 'Update linked Google Calendar reminder'
-                    : 'Create reminder in Google Calendar'}
-                </span>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  You’ll confirm the event before it is added to Google Calendar.
-                </p>
-              </div>
-            </label>
-
-            {syncToCalendar && (
-              <div className="pl-7 flex items-center gap-3">
-                <label htmlFor="todo-reminder" className="text-slate-700">Notify before</label>
-                <select id="todo-reminder" name="reminderMinutes"
-                  value={reminderMinutes}
-                  onChange={(e) => setReminderMinutes(Number(e.target.value))}
-                  className="px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
-                >
-                  <option value={10}>10 minutes before</option>
-                  <option value={30}>30 minutes before</option>
-                  <option value={60}>1 hour before</option>
-                  <option value={1440}>1 day before</option>
-                </select>
-              </div>
-            )}
           </div>
 
           </div>

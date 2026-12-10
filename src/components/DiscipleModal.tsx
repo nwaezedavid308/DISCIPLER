@@ -2,24 +2,19 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useDialogFocus } from './useDialogFocus';
 import {
   AlertCircle,
-  BookUser,
   Check,
-  Loader2,
-  Search,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import {
   Disciple,
   DiscipleStatus,
-  GoogleContactItem,
   PRIORITY_CONFIG,
   PRIORITY_ORDER,
   PriorityLevel,
   STATUS_CONFIG,
   STATUS_ORDER,
 } from '../types/discipler';
-import { fetchGoogleContacts } from '../services/googleWorkspace';
 import { getTodayDateStr } from '../utils/dateUtils';
 import { findPotentialDuplicates } from '../utils/storage';
 
@@ -41,8 +36,6 @@ interface DiscipleModalProps {
   editingDisciple: Disciple | null;
   defaultDate?: string;
   existingDisciples: Disciple[];
-  accessToken: string | null;
-  onRequestReconnect: () => void;
   onSelectExistingDisciple: (discipleId: string) => void;
   onClose: () => void;
   onSubmit: (payload: DiscipleFormSubmitPayload) => void;
@@ -53,8 +46,6 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
   editingDisciple,
   defaultDate,
   existingDisciples,
-  accessToken,
-  onRequestReconnect,
   onSelectExistingDisciple,
   onClose,
   onSubmit,
@@ -71,19 +62,9 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
   const [additionalInfo, setAdditionalInfo] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
 
-  // Google Contacts picker state
-  const [showContactsPanel, setShowContactsPanel] = useState(false);
-  const [contactsQuery, setContactsQuery] = useState('');
-  const [contacts, setContacts] = useState<GoogleContactItem[]>([]);
-  const [contactsLoading, setContactsLoading] = useState(false);
-  const [contactsError, setContactsError] = useState<string | null>(null);
-
   useEffect(() => {
     if (!open) return;
     setValidationError(null);
-    setShowContactsPanel(false);
-    setContactsQuery('');
-    setContactsError(null);
 
     if (editingDisciple) {
       setFirstName(editingDisciple.firstName);
@@ -110,33 +91,6 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
     }
   }, [open, editingDisciple, defaultDate]);
 
-  const loadContacts = async (queryText?: string) => {
-    if (!accessToken) {
-      setContactsError('Reconnect Google to browse your Google Contacts.');
-      return;
-    }
-    setContactsLoading(true);
-    setContactsError(null);
-    try {
-      const list = await fetchGoogleContacts(accessToken, queryText);
-      setContacts(list);
-    } catch (err: any) {
-      setContactsError(
-        err?.message || 'Unable to load Google Contacts. Please reconnect and try again.'
-      );
-    } finally {
-      setContactsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!open || !showContactsPanel) return;
-    const handle = setTimeout(() => {
-      loadContacts(contactsQuery);
-    }, 220);
-    return () => clearTimeout(handle);
-  }, [showContactsPanel, contactsQuery, open, accessToken]);
-
   const duplicates = useMemo(() => {
     return findPotentialDuplicates(existingDisciples, {
       firstName,
@@ -149,15 +103,6 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
 
   const dialogRef = useDialogFocus(open, onClose);
   if (!open) return null;
-
-  const handleImportContact = (contact: GoogleContactItem) => {
-    setFirstName(contact.firstName);
-    setLastName(contact.lastName);
-    if (contact.email) setEmail(contact.email);
-    if (contact.phone) setPhone(contact.phone);
-    if (contact.address) setLocation(contact.address);
-    setShowContactsPanel(false);
-  };
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -207,7 +152,7 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
               id="disciple-modal-title"
               className="font-display text-lg font-semibold text-slate-900"
             >
-              {editingDisciple ? 'Edit Disciple' : 'Add Person Met'}
+              {editingDisciple ? 'Edit person' : 'Add a person'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {editingDisciple
@@ -216,16 +161,6 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {!editingDisciple && (
-              <button
-                type="button"
-                onClick={() => setShowContactsPanel((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0"
-              >
-                <BookUser className="w-3.5 h-3.5" />
-                {showContactsPanel ? 'Hide Google Contacts' : 'Import from Google Contacts'}
-              </button>
-            )}
             <button
               type="button"
               onClick={onClose}
@@ -236,79 +171,6 @@ export const DiscipleModal: React.FC<DiscipleModalProps> = ({
             </button>
           </div>
         </div>
-
-        {showContactsPanel && (
-          <div className="px-6 py-4 bg-slate-50 border-b border-slate-200">
-            <div className="flex items-center justify-between gap-3 mb-3">
-              <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={contactsQuery}
-                  onChange={(e) => setContactsQuery(e.target.value)}
-                  placeholder="Search your Google Contacts by name, email, or phone..."
-                  className="w-full pl-8 pr-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
-                />
-              </div>
-              {!accessToken && (
-                <button
-                  type="button"
-                  onClick={onRequestReconnect}
-                  className="px-3 py-1.5 text-xs font-medium text-[var(--brand-on-primary)] bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] rounded-lg whitespace-nowrap shrink-0"
-                >
-                  Reconnect Google
-                </button>
-              )}
-            </div>
-
-            {contactsLoading ? (
-              <div className="flex items-center gap-2 text-xs text-slate-500 py-3">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                Loading Google Contacts...
-              </div>
-            ) : contactsError ? (
-              <div className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 flex items-center justify-between gap-3">
-                <span>{contactsError}</span>
-                {!accessToken && (
-                  <button
-                    type="button"
-                    onClick={onRequestReconnect}
-                    className="font-semibold underline whitespace-nowrap shrink-0"
-                  >
-                    Connect now
-                  </button>
-                )}
-              </div>
-            ) : contacts.length === 0 ? (
-              <p className="text-xs text-slate-500 py-2">
-                No matching Google Contacts found.
-              </p>
-            ) : (
-              <div className="max-h-44 overflow-y-auto divide-y divide-slate-200 bg-white border border-slate-200 rounded-lg">
-                {contacts.map((c) => (
-                  <button
-                    key={c.resourceName}
-                    type="button"
-                    onClick={() => handleImportContact(c)}
-                    className="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center justify-between gap-3 transition-colors"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-900 truncate">
-                        {c.displayName}
-                      </p>
-                      <p className="text-xs text-slate-500 truncate">
-                        {[c.phone, c.email].filter(Boolean).join(' · ') || 'No phone or email'}
-                      </p>
-                    </div>
-                    <span className="text-xs font-medium text-[var(--brand-link)] whitespace-nowrap shrink-0">
-                      Select
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
 
         <form onSubmit={handleFormSubmit} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           {validationError && (

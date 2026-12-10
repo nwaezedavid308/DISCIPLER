@@ -3,7 +3,6 @@ import { useDialogFocus } from './useDialogFocus';
 import {
   Archive,
   ArchiveRestore,
-  Calendar,
   CheckCircle2,
   Circle,
   Edit2,
@@ -51,7 +50,6 @@ interface DiscipleProfileDrawerProps {
   onToggleTodo: (todo: FollowUpTodo) => void;
   onEditTodo: (todo: FollowUpTodo) => void;
   onDeleteTodo: (todo: FollowUpTodo) => void;
-  onSyncTodoToCalendar: (todo: FollowUpTodo) => void;
 }
 
 export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
@@ -68,7 +66,6 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
   onToggleTodo,
   onEditTodo,
   onDeleteTodo,
-  onSyncTodoToCalendar,
 }) => {
   const [activeTab, setActiveTab] = useState<'followups' | 'encounters'>('followups');
   const [showNewEncounter, setShowNewEncounter] = useState(false);
@@ -171,12 +168,6 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
                   <span>{formatRecurrenceLabel(todo.recurrence)}</span>
                 </>
               )}
-              {todo.googleCalendarEventId && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-[var(--brand-link)]">Synced to Google Calendar</span>
-                </>
-              )}
             </div>
             {todo.notes && (
               <p className="text-xs text-slate-600 mt-1">{todo.notes}</p>
@@ -185,16 +176,6 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
-          {!todo.completed && !todo.googleCalendarEventId && (
-            <button
-              type="button"
-              onClick={() => onSyncTodoToCalendar(todo)}
-              title="Add reminder to Google Calendar"
-              className="p-1.5 text-slate-400 hover:text-[var(--brand-link)] rounded-md transition-colors"
-            >
-              <Calendar className="w-3.5 h-3.5" />
-            </button>
-          )}
           <button
             type="button"
             onClick={() => onEditTodo(todo)}
@@ -530,7 +511,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
                 <ol aria-label="Encounter history">
                   {discipleEncounters.map((enc) => (
                     <li key={enc.id} className="timeline-entry flex items-start justify-between gap-3">
-                      <div>
+                      <div className="encounter-note">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                           <span className="font-semibold text-slate-900">{enc.type}</span>
                           <span aria-hidden="true">·</span>

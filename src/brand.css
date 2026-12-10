@@ -509,12 +509,6 @@ input[type=checkbox],input[type=radio] {
   background: var(--brand-scrim)
 }
 
-.signin-appearance {
-  position: fixed;
-  top: 12px;
-  right: 12px;
-  z-index: 45
-}
 
 @media(max-width:639px) {
   .workspace-main {
@@ -609,49 +603,12 @@ input[type=checkbox],input[type=radio] {
   }
 }
 
-.signin-photos {
-  display: grid;
-  grid-template-columns: 1.3fr .8fr;
-  gap: 12px;
-  height: 175px;
-  margin: 4px 0 24px
-}
 
-.signin-photos img {
-  border-radius: 15px;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-  object-position: center 34%
-}
 
-.signin-photos img:last-child {
-  height: 145px;
-  margin-top: 30px
-}
 
-.signin-hero .workspace-eyebrow {
-  margin-bottom: 10px
-}
 
-.signin-appearance {
-  top: 9px;
-  right: 14px
-}
 
-@media(max-width:639px) {
-  .signin-appearance {
-    position: absolute
-  }
-  .signin-photos {
-    height: 143px
-  }
-  .signin-photos img:last-child {
-    height: 124px;
-    margin-top: 19px
-  }
-}
+
 
 .schedule-body {
   max-height: min(70vh,calc(100dvh - 226px));
@@ -712,4 +669,140 @@ input[type=checkbox],input[type=radio] {
 
 .schedule-actions {
   background: var(--brand-surface);
+}
+
+/* Paper grain stays low contrast behind the workspace. */
+.main-stage {
+  --paper-grain: radial-gradient(circle, color-mix(in srgb, var(--brand-on-background) 6%, transparent) .55px, transparent .75px) 0 0 / 5px 7px;
+  --signature-gold: #F7B81E;
+  background:
+    var(--paper-grain),
+    radial-gradient(ellipse at 18% 8%, color-mix(in srgb, var(--mist) 65%, transparent), transparent 39rem),
+    var(--brand-editorial-gradient);
+}
+
+.workspace-hero {
+  box-shadow: var(--brand-elevation-low);
+}
+
+.workspace-hero-copy {
+  position: relative;
+}
+
+.workspace-hero-copy::before,
+.rail-note::before,
+.quick-note::before,
+.welcome-note::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 3px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--signature-gold);
+}
+
+.quick-note::before,
+.welcome-note::before {
+  width: 28px;
+}
+
+.workspace-panel {
+  border-radius: 24px;
+  background: var(--paper-grain), color-mix(in srgb, var(--brand-surface) 96%, var(--mist));
+}
+
+.welcome-note {
+  background:
+    var(--paper-grain),
+    linear-gradient(150deg, var(--brand-surface), var(--brand-secondary-container));
+}
+
+.follow-up-metrics > div {
+  background:
+    var(--paper-grain),
+    linear-gradient(150deg, var(--brand-surface) 25%, color-mix(in srgb, var(--brand-surface) 70%, var(--mist)));
+}
+
+.brand-action,
+.brand-secondary,
+.brand-icon-button {
+  border-radius: 999px;
+}
+
+.workspace-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.app-nav-item {
+  border-radius: 999px;
+}
+
+.encounter-note {
+  flex: 1;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--brand-outline-subtle);
+  background: var(--paper-grain), var(--brand-surface-subtle);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1023px) {
+  .main-stage {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .app-rail {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    padding: 6px max(12px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    border: 0;
+    border-top: 1px solid var(--brand-outline-subtle);
+    background: color-mix(in srgb, var(--brand-surface) 94%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  .workspace-navigation {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 480px;
+    margin-inline: auto;
+    padding: 0;
+  }
+
+  .workspace-navigation button {
+    justify-content: center;
+    min-height: 54px;
+    padding: 5px 2px;
+    font-size: .67rem;
+  }
+
+  .workspace-navigation button > span:first-child {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .workspace-navigation button > span:nth-child(2) {
+    display: none;
+  }
+
+  .workspace-navigation .website-nav-link {
+    display: none;
+  }
+}
+
+.workspace-eyebrow, .main-stage label, .main-stage legend {
+  font-family: var(--font-display);
+}
+
+@media (max-width: 1023px) {
+  .workspace-toast {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    max-width: min(24rem, calc(100vw - 40px));
+  }
 }
