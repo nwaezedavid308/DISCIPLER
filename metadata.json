@@ -1,0 +1,6 @@
+{
+  "name": "Discipler",
+  "description": "Personal evangelism and discipleship follow-up workspace with Google Calendar reminders and Google Contacts import.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
