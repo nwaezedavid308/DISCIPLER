@@ -87,7 +87,10 @@ input[type=checkbox],input[type=radio] {
 }
 
 .main-stage {
-  background: var(--brand-editorial-gradient);
+  background:
+    radial-gradient(ellipse at 8% 21%, color-mix(in srgb, var(--mist) 68%, transparent), transparent 38rem),
+    radial-gradient(ellipse at 90% 67%, color-mix(in srgb, var(--mist) 48%, transparent), transparent 48rem),
+    var(--brand-editorial-gradient);
   min-height: 100vh
 }
 
@@ -179,7 +182,9 @@ input[type=checkbox],input[type=radio] {
 }
 
 .app-rail {
-  background: var(--brand-surface);
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--mist) 36%, transparent), transparent 19rem),
+    var(--brand-surface);
   border-color: var(--brand-outline-subtle)
 }
 
@@ -224,7 +229,7 @@ input[type=checkbox],input[type=radio] {
 }
 
 .app-topbar {
-  background: color-mix(in srgb,var(--brand-surface) 91%,transparent);
+  background: color-mix(in srgb, var(--brand-surface) 80%, transparent);
   backdrop-filter: blur(16px)
 }
 
@@ -238,8 +243,11 @@ input[type=checkbox],input[type=radio] {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--brand-editorial-gradient);
-  border: 1px solid var(--brand-outline-subtle)
+  background:
+    radial-gradient(ellipse at 30% 85%, color-mix(in srgb, var(--brand-surface) 88%, transparent), transparent 66%),
+    radial-gradient(ellipse at 90% 8%, color-mix(in srgb, var(--mist) 78%, transparent), transparent 62%),
+    var(--brand-editorial-gradient);
+  border: 1px solid color-mix(in srgb, var(--brand-focus) 16%, var(--brand-outline-subtle))
 }
 
 .workspace-hero {
@@ -257,8 +265,11 @@ input[type=checkbox],input[type=radio] {
   inset: 0 0 0 56%;
   z-index: -1;
   background: var(--pattern-ink);
-  mask: url('/brand/pattern.svg') right center / 133px auto repeat;
-  opacity: .105;
+  mask:
+    url('/brand/pattern.svg') right center / 144px auto repeat,
+    linear-gradient(to right, transparent, black 75%);
+  mask-composite: intersect;
+  opacity: .075;
   pointer-events: none
 }
 
@@ -272,7 +283,7 @@ input[type=checkbox],input[type=radio] {
   height: 300px;
   mask: url('/brand/crook.svg') center / contain no-repeat;
   background: var(--pattern-ink);
-  opacity: .17;
+  opacity: .12;
   pointer-events: none
 }
 
@@ -325,9 +336,22 @@ input[type=checkbox],input[type=radio] {
   gap: 12px
 }
 
-.follow-up-metrics>div {
+.follow-up-metrics > div {
   border-radius: 16px;
-  background: var(--brand-surface)
+  background:
+    radial-gradient(ellipse at 88% 0%, color-mix(in srgb, var(--mist) 42%, transparent), transparent 82%),
+    var(--brand-surface);
+}
+
+.workspace-panel {
+  border-color: var(--brand-outline-subtle);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--brand-surface) 93%, var(--mist));
+  box-shadow: var(--brand-elevation-low);
+}
+
+.workspace-panel .people-list-header {
+  background: color-mix(in srgb, var(--brand-surface-subtle) 85%, var(--mist));
 }
 
 .follow-up-metrics p:nth-child(2) {

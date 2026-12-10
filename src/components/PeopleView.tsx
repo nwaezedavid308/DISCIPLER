@@ -80,7 +80,7 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Search & Filter Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+      <div className="workspace-panel border p-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -192,7 +192,7 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
       </div>
 
       {/* Directory Table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="workspace-panel border overflow-hidden">
         {filteredDisciples.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-sm text-slate-600">

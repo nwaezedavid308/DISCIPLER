@@ -24,10 +24,7 @@ if (film && filmButton) {
     filmButton.textContent = 'Pause animation';
   });
   film.addEventListener('pause', () => {
-    filmButton.textContent = film.ended ? 'Replay animation' : 'Play animation';
-  });
-  film.addEventListener('ended', () => {
-    filmButton.textContent = 'Replay animation';
+    filmButton.textContent = 'Play animation';
   });
   film.addEventListener('error', () => {
     film.classList.remove('has-played');

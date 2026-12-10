@@ -321,7 +321,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   if (disciples.length === 0 && todos.length === 0) {
     return (
       <div className="space-y-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center max-w-2xl mx-auto mt-6">
+        <div className="workspace-panel border p-10 text-center max-w-2xl mx-auto mt-6">
           <h2 className="font-display text-xl font-semibold text-slate-900">
             Start with one person
           </h2>
@@ -397,7 +397,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
       {/* Quick-add follow-up with @mention */}
       <form
         onSubmit={handleQuickSubmit}
-        className="bg-white border border-slate-200 rounded-xl p-4 relative"
+        className="workspace-panel border p-4 relative"
       >
         <p className="mb-3 text-sm font-semibold text-slate-900">Quick follow-up</p>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -472,7 +472,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
       {/* Overdue & Carried Over */}
       {overdueTodos.length > 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <section className="workspace-panel border overflow-hidden">
           <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
             <div>
               <h2 className="font-display text-base font-semibold text-red-700">
@@ -487,7 +487,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
       )}
 
       {/* Due today */}
-      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <section className="workspace-panel border overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900">
@@ -530,7 +530,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
       {/* Completed today */}
       {completedTodayTodos.length > 0 && (
-        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <section className="workspace-panel border overflow-hidden">
           <div className="px-5 py-3 border-b border-slate-200">
             <h2 className="font-display text-base font-semibold text-slate-600">
               Completed today ({completedTodayTodos.length})
