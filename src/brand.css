@@ -273,20 +273,6 @@ input[type=checkbox],input[type=radio] {
   pointer-events: none
 }
 
-.workspace-hero::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  right: -49px;
-  bottom: -87px;
-  width: 300px;
-  height: 300px;
-  mask: url('/brand/crook.svg') center / contain no-repeat;
-  background: var(--pattern-ink);
-  opacity: .12;
-  pointer-events: none
-}
-
 .workspace-hero-copy {
   max-width: 36rem
 }
@@ -301,7 +287,7 @@ input[type=checkbox],input[type=radio] {
 }
 
 .workspace-title {
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(2.1rem,4vw,3.1rem);
   line-height: 1.01;
@@ -355,7 +341,7 @@ input[type=checkbox],input[type=radio] {
 }
 
 .follow-up-metrics p:nth-child(2) {
-  font-family: 'Space Grotesk',sans-serif;
+  font-family: var(--font-display);
   letter-spacing: -.055em;
   font-size: 1.8rem
 }
@@ -426,14 +412,14 @@ input[type=checkbox],input[type=radio] {
   --tag-color: var(--brand-faithStatus-spirit-filled)
 }
 
-.person-initials {
+.person-avatar {
   display: inline-grid;
   place-items: center;
   width: 42px;
   height: 42px;
   flex: none;
   border-radius: 14px;
-  font: 700 .92rem 'Space Grotesk',sans-serif;
+  font: 700 .92rem var(--font-display);
   color: var(--brand-on-secondary-container);
   background: var(--brand-secondary-container)
 }
@@ -444,7 +430,7 @@ input[type=checkbox],input[type=radio] {
   border-top: 0
 }
 
-.person-hero>.person-initials {
+.person-hero>.person-avatar {
   width: 56px;
   height: 56px;
   font-size: 1.2rem
@@ -824,10 +810,6 @@ input[type=checkbox],input[type=radio] {
   box-shadow: none;
 }
 
-.workspace-hero::after {
-  opacity: .1;
-}
-
 .workspace-title {
   letter-spacing: -.055em;
 }
@@ -862,3 +844,29 @@ input[type=checkbox],input[type=radio] {
 .app-nav-item:active {
   scale: .98;
 }
+
+.workspace-overview,
+.welcome-note,
+.quick-note {
+  position: relative;
+  isolation: isolate;
+}
+
+.workspace-overview::after,
+.welcome-note::after,
+.quick-note::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 52%;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pattern-ink);
+  mask:
+    url('/brand/pattern.svg') right center / 108px auto repeat,
+    linear-gradient(to right, transparent, black);
+  mask-composite: intersect;
+  opacity: .065;
+  pointer-events: none;
+}
+
+.person-avatar svg { width: 52%; height: 52%; }

@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   BarChart3,
   Calendar as CalendarIcon,
   CheckSquare,
@@ -421,7 +422,7 @@ export default function App() {
               </button>
             );
           })}
-          <a href="/website/" className="website-nav-link app-nav-item hidden lg:flex items-center gap-3 text-sm font-semibold text-slate-600">Visit Discipler website <span aria-hidden="true">↗</span></a>
+          <a href="/website/" className="website-nav-link app-nav-item hidden lg:flex items-center gap-3 text-sm font-semibold text-slate-600">Visit Discipler website <ArrowUpRight size={16} aria-hidden="true" /></a>
         </nav>
         <div className="hidden lg:block p-4">
           <div className="rail-note">
@@ -497,7 +498,7 @@ export default function App() {
 
             {activeTab === 'analytics' && (
               <>
-                <div className="workspace-panel mb-6 flex flex-wrap items-center justify-between gap-3 border p-4 sm:p-5">
+                <div className="workspace-panel workspace-overview mb-6 flex flex-wrap items-center justify-between gap-3 border p-4 sm:p-5">
                   <div>
                     <h2 className="font-display text-lg font-bold">Your workspace at a glance</h2>
                     <p className="mt-1 text-sm text-slate-600">
@@ -521,7 +522,7 @@ export default function App() {
               </>
             )}
           </motion.div>
-          <a className="brand-link mt-6" href="/website/">Visit Discipler website <span aria-hidden="true">↗</span></a>
+          <a className="brand-link mt-6" href="/website/">Visit Discipler website <ArrowUpRight size={16} aria-hidden="true" /></a>
           <ProductCredits />
         </main>
       </div>

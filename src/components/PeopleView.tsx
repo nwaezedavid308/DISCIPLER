@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ProfileAvatar } from './ProfileAvatar';
 import { Archive, Search, UserPlus, X } from 'lucide-react';
 import {
   Disciple,
@@ -229,7 +230,7 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
                   <li key={person.id}>
                     <button type="button" className="people-list-row" onClick={() => onSelectDisciple(person.id)}>
                       <span className="flex items-center gap-3 min-w-0">
-                        <span className="person-initials" aria-hidden="true">{person.firstName.charAt(0)}{person.lastName.charAt(0)}</span>
+                        <ProfileAvatar />
                         <span className="grid min-w-0">
                           <strong className="truncate text-slate-900">{person.firstName} {person.lastName}</strong>
                           <span className="truncate text-xs text-slate-600">{person.location || person.email || person.phone || `Met ${formatReadableDate(person.evangelismDate)}`}</span>

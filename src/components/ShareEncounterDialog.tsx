@@ -3,13 +3,29 @@ import { Copy, Share2, X } from 'lucide-react';
 import type { Encounter } from '../types/discipler';
 import { useDialogFocus } from './useDialogFocus';
 
+const reportSections = ['Saved', 'Filled', 'Gifts', 'Miracles'] as const;
+type ReportTemplate = 'full' | typeof reportSections[number];
+
 export function ShareEncounterDialog({ encounter, onClose }: { encounter: Encounter; onClose: () => void }) {
+  const [template, setTemplate] = useState<ReportTemplate>('full');
+  const [reporter, setReporter] = useState('Edozie');
   const [draft, setDraft] = useState('');
   const [feedback, setFeedback] = useState('');
   const textRef = useRef<HTMLTextAreaElement>(null);
   const dialogRef = useDialogFocus(true, onClose);
   const text = draft.trim();
   const nativeShareAvailable = typeof navigator.share === 'function';
+
+  function useTemplate() {
+    const sections = template === 'full' ? reportSections : [template];
+    setDraft([
+      'Encounter report',
+      'Reported by ' + reporter.trim(),
+      sections.map((section) => section + ': ').join('\n'),
+      'Thank you for the privilege to serve.',
+    ].join('\n\n'));
+    setFeedback('Template added. Fill in the outcomes you want to share.');
+  }
 
   async function copy() {
     try {
@@ -41,6 +57,31 @@ export function ShareEncounterDialog({ encounter, onClose }: { encounter: Encoun
           <button type="button" className="icon-action" aria-label="Close share dialog" onClick={onClose}><X size={18} /></button>
         </div>
         <div className="space-y-3 p-5">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm font-semibold">
+              Report template
+              <select
+                className="mt-1 block w-full rounded-xl border border-slate-300 bg-white p-2 text-sm"
+                value={template}
+                onChange={(event) => setTemplate(event.target.value as ReportTemplate)}
+              >
+                <option value="full">Full encounter report</option>
+                {reportSections.map((section) => <option key={section} value={section}>{section}</option>)}
+              </select>
+            </label>
+            <label className="block text-sm font-semibold">
+              Your name
+              <input
+                className="mt-1 block w-full rounded-xl border border-slate-300 bg-white p-2 text-sm"
+                value={reporter}
+                onChange={(event) => setReporter(event.target.value)}
+                autoComplete="name"
+              />
+            </label>
+          </div>
+          <button type="button" className="brand-secondary" disabled={!reporter.trim()} onClick={useTemplate}>
+            {draft.trim() ? 'Replace draft with template' : 'Use template'}
+          </button>
           <label htmlFor="encounter-share-text" className="block text-sm font-semibold">What would you like to share?</label>
           <textarea
             id="encounter-share-text"

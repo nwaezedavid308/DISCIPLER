@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: var(--font-sans);
+    --font-sans: Comfortaa, Inter, system-ui, sans-serif;
     --font-mono: 'Inter', ui-monospace, SFMono-Regular, monospace;
   }
 
@@ -22,3 +22,5 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+input, select, textarea { font-family: Inter, system-ui, sans-serif; }

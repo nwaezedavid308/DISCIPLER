@@ -14,7 +14,8 @@
 :root {
   color: var(--brand-on-background);
   background: var(--brand-background);
-  font: 16px/1.6 Inter, sans-serif;
+  --site-font: Comfortaa, Inter, system-ui, sans-serif;
+  font: 16px/1.6 var(--site-font);
   --site-gutter: clamp(16px, 5.2vw, 80px);
   --site-mist: #c9fbe7;
   --site-mint: #2ffca5;
@@ -167,7 +168,7 @@ section[id] { scroll-margin-top: 24px; }
   letter-spacing: .115em;
   text-transform: uppercase;
 }
-h1, h2, h3 { font-family: 'Space Grotesk', Inter, sans-serif; line-height: 1.08; margin: 0; }
+h1, h2, h3 { font-family: var(--site-font); line-height: 1.08; margin: 0; }
 h1 { font-size: clamp(2.6rem, 6.1vw, 5.8rem); letter-spacing: -.065em; }
 h2 { font-size: clamp(2.15rem, 3.8vw, 3.8rem); letter-spacing: -.055em; }
 h3 { font-size: 1.3rem; letter-spacing: -.035em; }
@@ -192,7 +193,7 @@ h3 { font-size: 1.3rem; letter-spacing: -.035em; }
 .hero-mark-right { width: clamp(90px, 17vw, 250px); top: 25%; right: -2%; rotate: 14deg; opacity: .16; }
 [data-parallax] { translate: 0 var(--parallax-y, 0px); }
 
-.photo-strip { position: relative; max-width: 960px; }
+.photo-strip { position: relative; max-width: 960px; margin-block-start: clamp(32px, 6vw, 80px); }
 
 
 
@@ -286,7 +287,7 @@ body {
   box-shadow: var(--brand-elevation-overlay);
   rotate: -5deg;
 }
-.story-note p { margin: 0 0 7px; font: 650 clamp(.95rem, 2vw, 1.25rem)/1.15 'Space Grotesk', sans-serif; }
+.story-note p { margin: 0 0 7px; font: 650 clamp(.95rem, 2vw, 1.25rem)/1.15 var(--site-font); }
 .story-note > span:last-child { font-size: .74rem; color: var(--brand-on-secondary-container); }
 .paper-pin {
   display: block;
@@ -369,7 +370,7 @@ body {
   border: 1px solid var(--brand-outline-subtle);
   background: var(--brand-surface);
   color: var(--brand-secondary);
-  font: 700 .85rem 'Space Grotesk', sans-serif;
+  font: 700 .85rem var(--site-font);
 }
 .workflow-number::after {
   content: '';
@@ -490,3 +491,10 @@ body {
     bottom: 62px;
   }
 }
+
+.site-credits, .carousel-position {
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.site-icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.example-circle .site-icon { width: 12px; height: 12px; }

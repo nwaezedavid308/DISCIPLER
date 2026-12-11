@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ProfileAvatar } from './ProfileAvatar';
 import { ShareEncounterDialog } from './ShareEncounterDialog';
 import { useDialogFocus } from './useDialogFocus';
 import {
@@ -211,7 +212,7 @@ export const DiscipleProfileDrawer: React.FC<DiscipleProfileDrawerProps> = ({
       <div className="w-full max-w-2xl bg-white h-full border-l border-slate-200 flex flex-col overflow-hidden shadow-xl profile-drawer">
         {/* Top bar */}
         <div className="person-hero px-5 sm:px-6 py-5 flex items-start gap-4">
-          <span className="person-initials" aria-hidden="true">{disciple.firstName.charAt(0)}{disciple.lastName.charAt(0)}</span>
+          <ProfileAvatar />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5 flex-wrap">
               <h2 className="font-display text-2xl font-bold text-slate-900 break-words">
