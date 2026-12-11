@@ -192,16 +192,9 @@ h3 { font-size: 1.3rem; letter-spacing: -.035em; }
 .hero-mark-right { width: clamp(90px, 17vw, 250px); top: 25%; right: -2%; rotate: 14deg; opacity: .16; }
 [data-parallax] { translate: 0 var(--parallax-y, 0px); }
 
-.photo-strip {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr 1fr;
-  gap: clamp(10px, 2vw, 24px);
-  align-items: center;
-  margin-top: clamp(48px, 7vw, 90px);
-}
-.photo-panel { border-radius: clamp(14px, 2vw, 28px); overflow: hidden; aspect-ratio: 1.28; }
-.photo-panel-tall { aspect-ratio: 1.24; }
-.photo-panel img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.photo-strip { position: relative; max-width: 960px; }
+
+
 
 .feature-layout {
   display: grid;
@@ -251,9 +244,8 @@ h3 { font-size: 1.3rem; letter-spacing: -.035em; }
   .desktop-break { display: none; }
   .hero-mark-left { left: -19%; opacity: .085; }
   .hero-mark-right { top: 22%; right: -8%; opacity: .09; }
-  .photo-strip { grid-template-columns: 1fr 1.13fr; }
-  .photo-detail { display: none; }
-  .photo-panel { aspect-ratio: .93; }
+
+
   .feature-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -278,10 +270,8 @@ body {
     var(--brand-surface);
 }
 
-.photo-strip { position: relative; }
-.photo-panel { border: 7px solid var(--brand-surface); box-shadow: var(--brand-elevation-low); }
-.photo-panel:nth-child(2) { rotate: -3deg; }
-.photo-panel:last-child { rotate: 3deg; }
+
+
 
 .story-note {
   position: absolute;
@@ -327,11 +317,9 @@ body {
 @media (max-width: 700px) {
   .commission { grid-template-columns: minmax(0,1fr); }
   .story-note { right: 1%; bottom: -6%; }
-  .photo-panel { border-width: 5px; }
 }
 
 /* Match the guide’s neutral photography against the mint field. */
-.photo-panel img,
 .commission img {
   filter: grayscale(1);
 }
@@ -417,4 +405,88 @@ body {
   .workflow-card { min-height: 0; }
   .workflow-card:nth-child(n) { margin-top: 0; }
   .workflow-screenshot { max-height: 310px; }
+}
+
+.photo-carousel {
+  width: 100%;
+}
+
+.carousel-frame {
+  overflow: hidden;
+  border: 1px solid var(--brand-outline-subtle);
+  border-radius: clamp(20px, 3vw, 32px);
+  background: var(--brand-secondary-container);
+}
+
+.carousel-slide {
+  margin: 0;
+  aspect-ratio: 2.25;
+}
+
+.carousel-slide[hidden], .carousel-controls[hidden] {
+  display: none;
+}
+
+.carousel-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 43%;
+  filter: grayscale(1);
+}
+
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.carousel-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--brand-outline);
+  border-radius: 50%;
+  color: var(--brand-on-surface);
+  background: var(--brand-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.carousel-controls button:hover {
+  background: var(--brand-secondary-container);
+}
+
+.carousel-controls button:focus-visible {
+  outline: 2px solid var(--brand-on-secondary-container);
+  outline-offset: 3px;
+}
+
+.carousel-position {
+  margin: 0;
+  font-size: .8125rem;
+  color: var(--brand-on-surface-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-strip .story-note {
+  right: 4%;
+  top: clamp(104px, 22vw, 260px);
+  bottom: auto;
+  pointer-events: none;
+}
+
+.workflow-card {
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .carousel-slide { aspect-ratio: 1.24; }
+  .photo-strip .story-note {
+    top: auto;
+    bottom: 62px;
+  }
 }

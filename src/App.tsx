@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'motion/react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
@@ -61,6 +62,7 @@ export default function App() {
   const [todos, setTodos] = useState(initialWorkspace.todos);
 
   // Navigation & UI state
+  const reduceMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState<NavTab>('analytics');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -439,79 +441,86 @@ export default function App() {
           </div>
         </header>
         <main id="main-content" className="workspace-main flex-1">
-          <section className="workspace-hero">
-            <div className="workspace-hero-copy">
-              {(activeTab === 'today' || activeTab === 'analytics') && <p className="workspace-eyebrow">{formatFullDate(today)}</p>}
-              <h1 className="workspace-title">{pageHeading[activeTab].title}</h1>
-              <p>{pageHeading[activeTab].subtitle}</p>
-              <div className="mt-4 lg:hidden">{activeTab === 'people' ? addPersonButton : addFollowUpButton}</div>
-            </div>
-          </section>
-          {activeTab === 'today' && (
-            <TodayView
-              disciples={disciples}
-              todos={todos}
-              onOpenNewDisciple={() => handleOpenNewDisciple()}
-              onOpenNewTodo={() => handleOpenNewTodo()}
-              onQuickCreateTodo={handleSaveTodo}
-              onToggleTodo={handleToggleTodo}
-              onEditTodo={(todo) => {
-                setEditingTodo(todo);
-                setTodoModalOpen(true);
-              }}
-              onDeleteTodo={handleDeleteTodo}
-              onOpenDiscipleProfile={(id) => setSelectedDiscipleId(id)}
-              onLoadSampleData={handleLoadSampleData}
-            />
-          )}
-
-          {activeTab === 'people' && (
-            <PeopleView
-              disciples={disciples}
-              encounters={encounters}
-              todos={todos}
-              onOpenNewDisciple={() => handleOpenNewDisciple()}
-              onSelectDisciple={(id) => setSelectedDiscipleId(id)}
-            />
-          )}
-
-          {activeTab === 'calendar' && (
-            <CalendarView
-              disciples={disciples}
-              encounters={encounters}
-              todos={todos}
-              onAddPersonForDate={(dateStr) => handleOpenNewDisciple(dateStr)}
-              onAddTodoForDate={(dateStr) => handleOpenNewTodo(dateStr, null)}
-              onToggleTodo={handleToggleTodo}
-              onSelectDisciple={(id) => setSelectedDiscipleId(id)}
-            />
-          )}
-
-          {activeTab === 'analytics' && (
-            <>
-              <div className="workspace-panel mb-6 flex flex-wrap items-center justify-between gap-3 border p-4 sm:p-5">
-                <div>
-                  <h2 className="font-display text-lg font-bold">Your workspace at a glance</h2>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {todayBadgeCount === 0 ? 'Nothing is due today.' : `${todayBadgeCount} ${todayBadgeCount === 1 ? 'follow-up needs' : 'follow-ups need'} your attention.`}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" className="brand-secondary" onClick={() => setActiveTab('today')}>View today</button>
-                  {addPersonButton}
-                  {disciples.length === 0 && encounters.length === 0 && todos.length === 0 && (
-                    <button type="button" className="brand-link" onClick={handleLoadSampleData}>Explore with sample data</button>
-                  )}
-                </div>
+          <motion.div
+            key={activeTab}
+            initial={reduceMotion ? false : { opacity: 0.65, y: 7 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <section className="workspace-hero">
+              <div className="workspace-hero-copy">
+                {(activeTab === 'today' || activeTab === 'analytics') && <p className="workspace-eyebrow">{formatFullDate(today)}</p>}
+                <h1 className="workspace-title">{pageHeading[activeTab].title}</h1>
+                <p>{pageHeading[activeTab].subtitle}</p>
+                <div className="mt-4 lg:hidden">{activeTab === 'people' ? addPersonButton : addFollowUpButton}</div>
               </div>
-              <AnalyticsView
+            </section>
+            {activeTab === 'today' && (
+              <TodayView
+                disciples={disciples}
+                todos={todos}
+                onOpenNewDisciple={() => handleOpenNewDisciple()}
+                onOpenNewTodo={() => handleOpenNewTodo()}
+                onQuickCreateTodo={handleSaveTodo}
+                onToggleTodo={handleToggleTodo}
+                onEditTodo={(todo) => {
+                  setEditingTodo(todo);
+                  setTodoModalOpen(true);
+                }}
+                onDeleteTodo={handleDeleteTodo}
+                onOpenDiscipleProfile={(id) => setSelectedDiscipleId(id)}
+                onLoadSampleData={handleLoadSampleData}
+              />
+            )}
+
+            {activeTab === 'people' && (
+              <PeopleView
                 disciples={disciples}
                 encounters={encounters}
                 todos={todos}
+                onOpenNewDisciple={() => handleOpenNewDisciple()}
                 onSelectDisciple={(id) => setSelectedDiscipleId(id)}
               />
-            </>
-          )}
+            )}
+
+            {activeTab === 'calendar' && (
+              <CalendarView
+                disciples={disciples}
+                encounters={encounters}
+                todos={todos}
+                onAddPersonForDate={(dateStr) => handleOpenNewDisciple(dateStr)}
+                onAddTodoForDate={(dateStr) => handleOpenNewTodo(dateStr, null)}
+                onToggleTodo={handleToggleTodo}
+                onSelectDisciple={(id) => setSelectedDiscipleId(id)}
+              />
+            )}
+
+            {activeTab === 'analytics' && (
+              <>
+                <div className="workspace-panel mb-6 flex flex-wrap items-center justify-between gap-3 border p-4 sm:p-5">
+                  <div>
+                    <h2 className="font-display text-lg font-bold">Your workspace at a glance</h2>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {todayBadgeCount === 0 ? 'Nothing is due today.' : `${todayBadgeCount} ${todayBadgeCount === 1 ? 'follow-up needs' : 'follow-ups need'} your attention.`}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="brand-secondary" onClick={() => setActiveTab('today')}>View today</button>
+                    {addPersonButton}
+                    {disciples.length === 0 && encounters.length === 0 && todos.length === 0 && (
+                      <button type="button" className="brand-link" onClick={handleLoadSampleData}>Explore with sample data</button>
+                    )}
+                  </div>
+                </div>
+                <AnalyticsView
+                  disciples={disciples}
+                  encounters={encounters}
+                  todos={todos}
+                  onSelectDisciple={(id) => setSelectedDiscipleId(id)}
+                />
+              </>
+            )}
+          </motion.div>
           <a className="brand-link mt-6" href="/website/">Visit Discipler website <span aria-hidden="true">↗</span></a>
           <ProductCredits />
         </main>

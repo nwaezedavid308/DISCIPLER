@@ -806,3 +806,59 @@ input[type=checkbox],input[type=radio] {
     max-width: min(24rem, calc(100vw - 40px));
   }
 }
+
+/* Quiet surfaces place the emphasis on people and their next steps. */
+.main-stage {
+  --paper-grain: radial-gradient(circle, color-mix(in srgb, var(--brand-on-background) 2%, transparent) .55px, transparent .75px) 0 0 / 5px 7px;
+}
+
+.workspace-main {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
+.workspace-hero {
+  padding: clamp(24px, 4vw, 56px);
+  border-radius: 24px;
+  box-shadow: none;
+}
+
+.workspace-hero::after {
+  opacity: .1;
+}
+
+.workspace-title {
+  letter-spacing: -.055em;
+}
+
+.workspace-panel,
+.follow-up-metrics > div,
+.encounter-note,
+.main-stage section.bg-white {
+  background: var(--brand-surface);
+  border-color: var(--brand-outline-subtle);
+  border-radius: 20px;
+  box-shadow: none;
+}
+
+.follow-up-metrics {
+  gap: clamp(8px, 1.4vw, 18px);
+}
+
+.follow-up-metrics > div {
+  padding: clamp(12px, 2vw, 24px);
+}
+
+.follow-up-metrics .font-mono {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.5vw, 2.45rem);
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+
+.brand-action:active,
+.brand-secondary:active,
+.app-nav-item:active {
+  scale: .98;
+}

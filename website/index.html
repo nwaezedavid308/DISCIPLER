@@ -49,9 +49,18 @@
       </div>
       <div class="site-container photo-strip">
         <div class="story-note"><span class="paper-pin" aria-hidden="true"></span><p>“Go and make disciples of all nations”</p><span>Matthew 28:19</span></div>
-        <div class="photo-panel" data-parallax="0.055"><img src="/brand/welcome.webp" alt="Two people welcoming visitors" loading="lazy" width="350" height="290"></div>
-        <div class="photo-panel photo-panel-tall" data-parallax="-0.04"><img src="/brand/prayer.webp" alt="Friends praying together" loading="lazy" width="440" height="380"></div>
-        <div class="photo-panel photo-detail" data-parallax="0.04"><img src="/brand/scripture.webp" alt="A hand resting on an open Bible" loading="lazy" width="350" height="290"></div>
+        <section class="photo-carousel" aria-label="Moments of discipleship" aria-roledescription="carousel">
+          <div class="carousel-frame">
+            <figure class="carousel-slide"><img src="/brand/welcome.webp" alt="Two people welcoming visitors" width="350" height="290"></figure>
+            <figure class="carousel-slide" hidden><img src="/brand/prayer.webp" alt="Friends praying together" loading="lazy" width="440" height="380"></figure>
+            <figure class="carousel-slide" hidden><img src="/brand/scripture.webp" alt="A hand resting on an open Bible" loading="lazy" width="350" height="290"></figure>
+          </div>
+          <div class="carousel-controls" hidden>
+            <button type="button" class="carousel-previous" aria-label="Previous photo"><span aria-hidden="true">&larr;</span></button>
+            <p class="carousel-position" aria-live="polite">Photo 1 of 3</p>
+            <button type="button" class="carousel-next" aria-label="Next photo"><span aria-hidden="true">&rarr;</span></button>
+          </div>
+        </section>
       </div>
     </section>
 
